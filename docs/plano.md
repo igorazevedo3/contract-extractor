@@ -20,7 +20,7 @@
 
 | ID | Branch proposta | Entrega | Depende de | Estado |
 |---|---|---|---|---|
-| 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Backlog |
+| 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | In progress |
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Backlog |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Backlog |
 | 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
