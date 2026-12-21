@@ -4,7 +4,7 @@ import re
 from datetime import date
 
 from .documento import localizar
-from .precos import ROTULO, buscar_evidencias
+from .precos import BRL, ROTULO, buscar_evidencias
 from .schema import Alerta, Campo, CamposPropostos, Ficha, Pendencia
 
 
@@ -91,6 +91,21 @@ def _sustenta(chave, valor, evidencia, bloco, inicio):
     return bool(literal)
 
 
+def _ampliar_preco(valor, fontes, locais):
+    if type(valor) is not int or len(fontes) != 1 or len(locais) != 1:
+        return []
+    evidencia, bloco, inicio = locais[0]
+    if bloco != fontes[0]:
+        return []
+    # Se o mesmo número também tiver outro papel no bloco, o recorte é ambíguo.
+    moedas = [m for m in BRL.finditer(bloco.trecho)
+              if int(m[1].replace('.', '').replace(',', '')) == valor]
+    if len(moedas) == 1 and inicio <= moedas[0].start(1) and (
+            moedas[0].end(1) <= inicio + len(evidencia.trecho)):
+        return [bloco]
+    return []
+
+
 def _aplicavel(tipo, evidencia, bloco, inicio):
     trecho = evidencia.trecho.lower()
     if not all(re.search(p, trecho) for p in ALERTAS[tipo]):
@@ -101,12 +116,19 @@ def _aplicavel(tipo, evidencia, bloco, inicio):
     if trecho[-1] not in '.;!?':
         restante = bloco.trecho[inicio + len(evidencia.trecho):]
         contexto += re.split(r'[.;!?]', restante, 1)[0].lower()
-    if re.search(r'\b(?:sem|não|nenhum[ao]?|inexiste|dispensa|isenta)\b[^.;!?]{0,65}'
-                 r'(?:multa|penalidade|moratória|renov|prorrog|aviso|notificaç|comunicaç)', contexto):
-        return False
-    return not re.search(r'(?:multa|penalidade|moratória|renovação|prorrogação|aviso|notificação)\b'
-                         r'[^.;!?]{0,40}(?:não\s+(?:se\s+)?(?:aplic|incid|será|é|ocorr|haver|exig)'
-                         r'|dispensad|inaplicável)', contexto)
+    # Uma negação não atravessa o núcleo de outra categoria nem uma adversativa.
+    nucleos = {'multa': r'multa|penalidade|moratória',
+               'renovacao_automatica': r'renov\w*|prorrog\w*',
+               'rescisao_com_aviso': r'aviso|notificaç\w*|comunicaç\w*'}
+    alvo = rf'\b(?:{nucleos[tipo]})\b'
+    outros = '|'.join(p for k, p in nucleos.items() if k != tipo)
+    for parte in re.split(rf'\b(?:mas|porém|contudo|{outros})\b', contexto):
+        if re.search(r'\b(?:sem|não|nenhum[ao]?|inexiste|dispensa|isenta)\b[^.;!?]{0,65}' + alvo, parte):
+            return False
+        if re.search(alvo + r'[^.;!?]{0,40}(?:não\s+(?:se\s+)?(?:aplic|incid|será|é|ocorr|haver|exig)'
+                     r'|dispensad|inaplicável)', parte):
+            return False
+    return True
 
 
 def _quantidades(documento):
@@ -154,6 +176,8 @@ def validar(documento, proposta, documento_id):
             if all(por_trecho) and all(r and r.isdisjoint({'total', 'global'}) for r in rotulos):
                 continue
         apoio = [e for e, b, i in locais if _sustenta(chave, valor, e, b, i)]
+        if not apoio and chave in PRECOS and valor in valores and len(por_trecho) == 1:
+            apoio = _ampliar_preco(valor, fontes, locais)
         if apoio and (chave not in PRECOS or valor in valores):
             if chave == 'periodicidade' and valor == 'semanal':
                 valor = 'outra'

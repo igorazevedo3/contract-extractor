@@ -231,6 +231,48 @@ def test_negacao_posterior_no_bloco(api, citacao):
     assert [x['tipo'] for x in f['alertas']] == ['renovacao_automatica']
 
 
+@pytest.mark.parametrize('frase,negada,recorte', [
+    ('A rescisão exige aviso prévio, mas a multa não incidirá.', 'multa', 'multa'),
+    ('Não haverá multa, mas a rescisão exige aviso prévio.', 'multa', 'multa'),
+    ('A multa incidirá, mas a rescisão não exige aviso prévio.', 'rescisao_com_aviso', None),
+])
+def test_negacao_isolada_por_categoria(api, frase, negada, recorte):
+    a = proposta('D08')
+    a['multa'] = [recorte or frase]
+    a['rescisao_com_aviso'] = [frase]
+    api[0].extend([resposta(a), busca(negada), resposta(a)])
+    f = executar(texto('D08') + '\n\n' + frase)['final']
+    assert [x['tipo'] for x in f['alertas']] == list({'multa', 'rescisao_com_aviso'} - {negada})
+    assert negada in {p['alvo'] for p in f['pendencias']}
+
+
+@pytest.mark.parametrize('citacao', ['R$ 900,00', '900,00', 'semanais de R$ 900,00'])
+def test_amplia_preco_com_numero_literal_e_papel_no_bloco(api, citacao):
+    a = proposta('D09')
+    a[PARCELA]['trechos'] = [citacao]
+    api[0].extend([resposta(a), busca(PARCELA), resposta(a)])
+    r = executar((DEV / 'D09.pdf').read_bytes())
+    campo = r['final']['campos'][PARCELA]
+    assert campo['valor'] == 90000 and len(r['eventos']) == 1
+    assert campo['evidencias'] == [{'pagina': 1, 'paragrafo': 9, 'trecho':
+        'Preço total inicial: R$ 7.200,00 em oito parcelas semanais de R$ 900,00.'}]
+
+
+@pytest.mark.parametrize('valor,citacao,extra', [
+    (None, 'R$ 900,00', ''), (90000, 'R$ 7.200,00', ''), (90000, 'parcelas semanais', ''),
+    (90000, 'Preço inventado R$ 900,00', ''), (90000, 'R$ 900,00', 'Parcela de R$ 950,00.'),
+    (90000, 'Taxa de R$ 900,00', 'Taxa de R$ 900,00.'),
+    (90000, 'R$ 900,00', 'Taxa de R$ 900,00.'),
+])
+def test_nao_amplia_preco_sem_apoio_univoco(api, valor, citacao, extra):
+    a = proposta('D09')
+    a[PARCELA] = {'valor': valor, 'trechos': [citacao]}
+    api[0].extend([resposta(a), busca(PARCELA), resposta(a)])
+    f = executar(texto('D09') + '\n\n' + extra)['final']
+    assert f['campos'][PARCELA]['situacao'] == 'pendente'
+    assert f['campos'][TOTAL]['valor'] == 720000
+
+
 @pytest.mark.parametrize('trecho', ['seis mensalidades', 'seis mensalidades de R$ 875,50 cada'])
 def test_total_nulo_com_trecho_de_parcela_e_ausente(api, trecho):
     a = proposta('D02')
