@@ -1,0 +1,19 @@
+{
+  "id":"D05", "origem":"sintetico", "familia":"plano_ensaios_ambientais",
+  "fonte":"Minuta sintética original D05", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Papelaria Serras de Sal Ltda.", "contratada":"Sonda de Anil Laboratórios S.A.",
+    "cnpj_contratante":"99783009000183", "cnpj_contratada":"99783010000108",
+    "objeto":"análise físico-química de efluentes industriais", "inicio":"2027-01-01", "fim":"2027-12-31",
+    "valor_parcela_centavos":280050, "valor_total_centavos":1120200,
+    "periodicidade":"trimestral", "pagamento":"no último dia útil de cada trimestre"
+  },
+  "evidencias":{
+    "contratante":["contratante Papelaria Serras de Sal Ltda."], "contratada":["contratada Sonda de Anil Laboratórios S.A."],
+    "cnpj_contratante":["CNPJ 99.783.009/0001-83"], "cnpj_contratada":["CNPJ 99.783.010/0001-08"],
+    "objeto":["análise físico-química de efluentes industriais"], "inicio":["Ciclo inicial de 01/01/2027"], "fim":["a 31/12/2027"],
+    "valor_parcela_centavos":["quatro parcelas trimestrais de R$ 2.800,50"], "valor_total_centavos":["Investimento total do ciclo inicial: R$ 11.202,00"],
+    "periodicidade":["parcelas trimestrais"], "pagamento":["no último dia útil de cada trimestre"]
+  },
+  "conflitos":[], "alertas":{"renovacao_automatica":["Na falta de oposição expressa, o plano será prorrogado automaticamente por mais um ano."]}
+}

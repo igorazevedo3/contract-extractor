@@ -1,0 +1,24 @@
+{
+  "id":"D02", "origem":"sintetico", "familia":"adesao_guarda_matrizes",
+  "fonte":"Minuta sintética original D02", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Vidraria Sete Brejos S.A.", "contratada":"Arca de Cobre Custódia Ltda.",
+    "cnpj_contratante":"99783003000106", "cnpj_contratada":"99783004000150",
+    "objeto":"guarda de matrizes de impressão em depósito climatizado",
+    "inicio":"2026-05-15", "fim":null,
+    "valor_parcela_centavos":87550, "valor_total_centavos":null,
+    "periodicidade":"mensal", "pagamento":"no quinto dia útil de cada mês"
+  },
+  "evidencias":{
+    "contratante":["contratante Vidraria Sete Brejos S.A."], "contratada":["Arca de Cobre Custódia Ltda. (CNPJ 99.783.004/0001-50), na qualidade de contratada"],
+    "cnpj_contratante":["CNPJ 99.783.003/0001-06"], "cnpj_contratada":["CNPJ 99.783.004/0001-50"],
+    "objeto":["guarda de matrizes de impressão em depósito climatizado"],
+    "inicio":["a partir de 15 de maio de 2026"],
+    "valor_parcela_centavos":["seis mensalidades de R$ 875,50 cada"],
+    "periodicidade":["seis mensalidades"], "pagamento":["no quinto dia útil de cada mês"]
+  },
+  "conflitos":[], "alertas":{
+    "renovacao_automatica":["O contrato se renova automaticamente por períodos de seis meses."],
+    "rescisao_com_aviso":["Qualquer parte poderá rescindir o contrato mediante aviso escrito com antecedência mínima de 30 dias."]
+  }
+}

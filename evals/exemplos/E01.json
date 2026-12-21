@@ -1,0 +1,19 @@
+{
+  "id":"E01", "origem":"sintetico", "familia":"producao_vinhetas",
+  "fonte":"Exemplo sintético original E01", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Tinta de Meteoros Ltda.", "contratada":"Acorde de Bambu Ltda.",
+    "cnpj_contratante":"99783019000119", "cnpj_contratada":"99783020000143",
+    "objeto":"mixagem de vinhetas para rádio", "inicio":"2026-01-10", "fim":"2026-05-09",
+    "valor_parcela_centavos":112525, "valor_total_centavos":450100,
+    "periodicidade":"mensal", "pagamento":"até o terceiro dia útil após cada entrega mensal"
+  },
+  "evidencias":{
+    "contratante":["Tinta de Meteoros Ltda. (contratante, CNPJ 99.783.019/0001-19)"], "contratada":["Acorde de Bambu Ltda. (contratada, CNPJ 99.783.020/0001-43)"],
+    "cnpj_contratante":["CNPJ 99.783.019/0001-19"], "cnpj_contratada":["CNPJ 99.783.020/0001-43"],
+    "objeto":["mixagem de vinhetas para rádio"], "inicio":["vigora entre 10/01/2026"], "fim":["e 09/05/2026"],
+    "valor_parcela_centavos":["quatro prestações mensais de R$ 1.125,25"], "valor_total_centavos":["total de R$ 4.501,00"],
+    "periodicidade":["prestações mensais"], "pagamento":["até o terceiro dia útil após cada entrega mensal"]
+  },
+  "conflitos":[], "alertas":{"multa":["O uso de uma pista fora da campanha autorizada acarretará multa de R$ 500,00."]}
+}

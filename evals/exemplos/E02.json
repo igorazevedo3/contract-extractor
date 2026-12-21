@@ -1,0 +1,22 @@
+{
+  "id":"E02", "origem":"sintetico", "familia":"assessoria_exportacao",
+  "fonte":"Exemplo sintético original E02", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Pomar de Ônix S.A.", "contratada":"Meridiano de Linho Ltda.",
+    "cnpj_contratante":"99783021000198", "cnpj_contratada":"99783022000132",
+    "objeto":"conferência documental de embarques marítimos", "inicio":"2026-08-12", "fim":null,
+    "valor_parcela_centavos":560000, "valor_total_centavos":null,
+    "periodicidade":"trimestral", "pagamento":"mediante transferência na entrega do relatório trimestral"
+  },
+  "evidencias":{
+    "contratante":["Exportadora contratante: Pomar de Ônix S.A."], "contratada":["Assessoria contratada: Meridiano de Linho Ltda."],
+    "cnpj_contratante":["CNPJ 99.783.021/0001-98"], "cnpj_contratada":["CNPJ 99.783.022/0001-32"],
+    "objeto":["conferência documental de embarques marítimos"], "inicio":["primeiro ciclo começa em 12/08/2026"],
+    "valor_parcela_centavos":["R$ 5.600,00 por trimestre"], "periodicidade":["por trimestre"],
+    "pagamento":["mediante transferência na entrega do relatório trimestral"]
+  },
+  "conflitos":[], "alertas":{
+    "renovacao_automatica":["com renovação automática por ciclos de mesma duração"],
+    "rescisao_com_aviso":["As partes podem encerrar a convenção sem multa, desde que avisem a outra parte com trinta dias de antecedência."]
+  }
+}

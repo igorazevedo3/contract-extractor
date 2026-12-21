@@ -1,0 +1,15 @@
+INSTRUMENTO DE PRESTAÇÃO DE SERVIÇOS DE REDE
+
+Quadro comercial
+Tomadora: Cerâmica Lago de Giz Ltda. | CNPJ 99.783.005/0001-03
+Prestadora: Nódulo Âmbar Redes Ltda. | CNPJ 99.783.006/0001-40
+Escopo: monitoramento remoto dos enlaces da fábrica
+Vigência: 01/07/2026 a 31/12/2026
+Mensalidade integral por todos os enlaces: R$ 1.480,00.
+
+Condições de execução
+I. A prestadora abrirá chamado a cada interrupção superior a dois minutos e enviará à tomadora o histórico de indisponibilidade.
+
+II. Durante toda a vigência, o preço mensal integral por todos os enlaces é de R$ 1.840,00. Pagamento em 15 dias corridos do recebimento da nota fiscal.
+
+III. O quadro comercial e as condições de execução têm igual força contratual. Não há renovação automática.

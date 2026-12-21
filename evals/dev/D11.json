@@ -1,0 +1,28 @@
+{
+  "id": "D11",
+  "origem": "publico",
+  "familia": "agu_14133_direta_engenharia",
+  "fonte": "AGU, Câmara Nacional de Modelos de Licitações e Contratos da Consultoria-Geral da União. Termo de contrato modelo para contratação direta - Engenharia - Lei n.º 14.133, de 2021. Revisado pela Secretaria de Gestão e Inovação, agosto/2023. Serviços comuns de engenharia, sanções, multa moratória. DOCX: https://www.gov.br/agu/pt-br/composicao/cgu/cgu/modelos/licitacoesecontratos/14133/modelos-antigos/contrato_servicos-comuns_engenharia_contratacao-direta_14-133_v-ago_23.docx SHA-256: b95c70cb7c39bb5d65001ecf334b9c122c28e6e7353108d4e0df972063e8efe0. Texto de word/document.xml, parágrafos w:p 308–311 em ordem documental (base 1), sem numeração automática.",
+  "permissao": "Citação literal para estudo da detecção de multa moratória, com autoria e origem em fonte: Lei 9.610/1998, art. 46, III, na medida justificada pelo estudo (https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html). O rodapé de https://www.gov.br/agu/pt-br/composicao/cgu/cgu/modelos/licitacoesecontratos/14133/modelos-antigos declara CC BY-ND 3.0 para todo o conteúdo do site (https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR). Não se presume autorização específica para adaptar o DOCX. Manter a atribuição junto ao excerto.",
+  "campos": {
+    "contratante": null,
+    "contratada": null,
+    "cnpj_contratante": null,
+    "cnpj_contratada": null,
+    "objeto": null,
+    "inicio": null,
+    "fim": null,
+    "valor_parcela_centavos": null,
+    "valor_total_centavos": null,
+    "periodicidade": null,
+    "pagamento": null
+  },
+  "evidencias": {},
+  "conflitos": [],
+  "alertas": {
+    "multa": [
+      "Moratória de 0,07% (sete centésimos por cento) do valor total do contrato por dia de atraso injustificado, até o máximo de 2% (dois por cento), pela inobservância do prazo fixado para apresentação, suplementação ou reposição da garantia.",
+      "Moratória de 0,07% (sete centésimos por cento) do valor total do contrato por dia de atraso injustificado, até o máximo de 2% (dois por cento)"
+    ]
+  }
+}

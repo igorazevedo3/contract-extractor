@@ -1,0 +1,19 @@
+{
+  "id":"D04", "origem":"sintetico", "familia":"ordem_calibracao",
+  "fonte":"Minuta sintética original D04", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Frigorífico Pontal Lilás Ltda.", "contratada":"Grau de Cedro Metrologia Ltda.",
+    "cnpj_contratante":"99783007000194", "cnpj_contratada":"99783008000139",
+    "objeto":"calibração das sondas da câmara fria", "inicio":"2026-02-02", "fim":"2026-02-20",
+    "valor_parcela_centavos":695000, "valor_total_centavos":695000,
+    "periodicidade":"unica", "pagamento":"em até dez dias úteis após o aceite dos certificados"
+  },
+  "evidencias":{
+    "contratante":["contratante: Frigorífico Pontal Lilás Ltda."], "contratada":["contratada: Grau de Cedro Metrologia Ltda."],
+    "cnpj_contratante":["99.783.007/0001-94"], "cnpj_contratada":["99.783.008/0001-39"],
+    "objeto":["calibração das sondas da câmara fria"], "inicio":["vigora de 02/02/2026"], "fim":["até 20/02/2026"],
+    "valor_parcela_centavos":["Parcela única de R$ 6.950,00"], "valor_total_centavos":["Preço global: R$ 6.950,00"],
+    "periodicidade":["Parcela única"], "pagamento":["em até dez dias úteis após o aceite dos certificados"]
+  },
+  "conflitos":[], "alertas":{"multa":["Por dia de atraso na entrega, a executora pagará multa de 0,5% do preço global, limitada a 5%."]}
+}
