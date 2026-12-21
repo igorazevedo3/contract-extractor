@@ -14,6 +14,7 @@
 - Antes da primeira execução, congelar todos os documentos, gabaritos e partições. Antes da avaliação final, congelar também o candidato. Nenhum resultado humano entra na nota automática.
 - A pasta inicial contém somente documentação. Antes de abrir a primeira PR, confirmar com Igor repositório remoto, base, autorização de instalação e versão Python compatível com a hospedagem. Proposta: `main`, `wave/NN-slug`, `uv`, `.python-version` compartilhado com CI, workflow `CI`, gate `./scripts/verify.sh` sem rede nem chave durante os testes.
 - Por onda: aprovar aceite antes do código, abrir PR em rascunho, escrever teste que falha, implementar o mínimo e repetir o teste. Registrar em `docs/decisoes.md` o que foi decidido, alternativa, motivo, falhas e correções. Commits pequenos por responsabilidade.
+- Publicar cada pedido de validação de Igor na PR da onda, com instruções e resultado esperado. No chat, compartilhar apenas o status e o link.
 - Só entregar para revisão com gate local e CI do último commit verdes. Explicar cada parte e seu motivo, incluir passos manuais e resultado esperado na PR. Igor testa e faz o merge; aguardar ordem para a próxima onda.
 
 ## Plano operacional
@@ -32,7 +33,7 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Aceite:** em D01, recuperar a mensalidade correta com evidência; em D02, manter o total ausente; em D03, encaminhar preços conflitantes para revisão. Comprovar o limite de uma rodada e o registro das chamadas. Se falhar, parar e revisar o desenho com Igor.
 
-- [ ] Primeiro escrever `evals/dev/`, `evals/manifesto.json` e dois exemplos separados em `evals/exemplos/`. Preparar H em pacote separado sob guarda de Igor. Revisar origem, gabaritos, cobertura e hashes com Igor antes de rodar o extrator. Guardar no repositório só o compromisso de integridade de H até a abertura.
+- [x] Primeiro escrever `evals/dev/`, `evals/manifesto.json` e dois exemplos separados em `evals/exemplos/`. Preparar H em pacote separado sob guarda de Igor. Revisar origem, gabaritos, cobertura e hashes com Igor antes de rodar o extrator. Guardar no repositório só o compromisso de integridade de H até a abertura.
 - [ ] Criar `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`, `scripts/verify.sh` e `.github/workflows/ci.yml`. Em `tests/test_risco.py`, simular troca de parcela por total, argumento inválido e conflito persistente. Rodar `uv run pytest tests/test_risco.py` antes e depois da implementação.
 - [ ] Em `extrator/risco.py`, implementar `provar(texto: str) -> dict` com preço, trecho, pendências e eventos. Rodar primeiro a extração natural de D01–D03. Se não houver erro espontâneo, injetar troca de valores em teste separado para exercitar a ferramenta real, sem contar isso como ganho do prompt.
 - [ ] **Igor:** rodar `uv run python -m extrator.risco` com chave local; conferir os três casos e distinguir falha injetada de resposta natural. A prova testa viabilidade, não mede superioridade.

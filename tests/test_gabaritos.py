@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,19 @@ CAMPOS = {
     'objeto', 'inicio', 'fim', PARCELA, TOTAL, 'periodicidade', 'pagamento',
 }
 ALERTAS = {'multa', 'renovacao_automatica', 'rescisao_com_aviso'}
+
+
+def test_documentos_e_gabaritos_congelados():
+    caminho = RAIZ / 'manifesto.json'
+    assert caminho.is_file(), 'Falta o compromisso de integridade aprovado'
+    manifesto = json.loads(caminho.read_text('utf-8'), object_pairs_hook=sem_duplicatas)
+    assert re.fullmatch('[0-9a-f]{64}', manifesto['reservado_sha256'])
+    for pasta, casos in [('dev', DEV), ('exemplos', EXEMPLOS)]:
+        arquivos = manifesto[pasta]
+        assert arquivos.keys() == {p.name for p in (RAIZ / pasta).iterdir()}
+        assert {Path(nome).stem for nome in arquivos} == set(casos)
+        for nome, digest in arquivos.items():
+            assert sha256((RAIZ / pasta / nome).read_bytes()).hexdigest() == digest, nome
 
 
 def sem_duplicatas(pares):

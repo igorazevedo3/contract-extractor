@@ -10,6 +10,6 @@
 
 **Ocorrência:** o primeiro envio por SSH falhou por autenticação. O envio por HTTPS com o GitHub CLI funcionou sem alteração da configuração global.
 
-**Curadoria:** D10–D12 são citações de modelos administrativos da AGU. Avaliam cláusulas isoladas, não contratos comerciais completos. A inclusão depende da revisão de Igor. O pacote H permanece externo.
+**Curadoria:** Igor aprovou o congelamento e a inclusão de D10–D12 com resultados discriminados. São citações de modelos administrativos da AGU. Avaliam cláusulas isoladas, não contratos comerciais completos. O pacote H permanece externo.
 
 **Verificação:** o primeiro teste em paralelo encontrou arquivos ainda em preparação. Depois da integração, ampliamos a verificação para cobrir as citações e comparar o PDF com sua transcrição. O Git interpretou a tabela de referências do PDF como texto; marcamos PDFs como binários para preservar os bytes do documento.

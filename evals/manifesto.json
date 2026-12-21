@@ -1,0 +1,40 @@
+{
+  "base_aprovada": "a128c75f2bd1df8ce92c37a22bbff25db5c3ce5f",
+  "algoritmo": "SHA-256",
+  "metadados": "Cada JSON contém ID, origem, permissão, fonte e família. O documento de mesmo ID é a entrada; D09 usa PDF e o TXT é transcrição de controle.",
+  "excertos_de_clausulas": ["D10", "D11", "D12"],
+  "reservado_sha256": "fe8c0ff772239bafefe9266ec7f4d743abbce1e9fa2ed0ec15f639287684e0f9",
+  "dev": {
+    "D01.json": "f8d2e96f845f7724e7ad199cd4534e311f4e8881d172e634e7e5ea3cd042d7c8",
+    "D01.txt": "f50eee002770a738c8026086585e860afb276725345a8aa5e38d18bd84b56304",
+    "D02.json": "ec4d5d4d9931b0408f0a19dced5fefe5736ed080b6c3ce89f245a70f14e7ae42",
+    "D02.txt": "3e705bb135497e380cd5115db6cd672b9dac6203cea6b1cb118da80c096bc4f8",
+    "D03.json": "cd517de7f329e664b4e295f9b9662369e6bafbc2d4f16e1bd40f4e8cfd7849cd",
+    "D03.txt": "0be42b62846cd385a0aa5480bf999c5d4803ed0b99bf36b05fa8a74405f8500c",
+    "D04.json": "99283be2f2bc26b603147afc207484a094b92fc84f496a380ee49e63969e0873",
+    "D04.txt": "84e06db220192ce38b97130f34b3c6fd47c325ee026eb6ad6bb513d2a760d74d",
+    "D05.json": "42e0c4f62a426899e4162e0213d0853e7b491cd0348d5538a6d76ce3693e7506",
+    "D05.txt": "36e22235674d363cbd66d72119ef5dbe652c5af7cf587032a060d9982f6bac13",
+    "D06.json": "42a9694aec1a1fd4b6870d93c55652e5deabc31220d5279ad1163c0aa4373b1c",
+    "D06.txt": "14803001c59241e21ec7c5874abdb5320468913b821ee5e2fc9742678d033919",
+    "D07.json": "28df27346833c115ca0fab21470cda3f3223d645e20cb3215dcf8009141fc1fb",
+    "D07.txt": "87df659ece09f8870307824eb4346ca5fe45d5f2a2ac297dc877d946175b37d7",
+    "D08.json": "fa2014fc1aeecf1b37ce20fe1851f4d6c3cab0f75ca1507e987bc0d23bb6e015",
+    "D08.txt": "aa3a3c315973be74566f081fb2cdbe9c14dd078f1b7e90756e1ecb56bbeb76b4",
+    "D09.json": "2138d4dad089d95b535cd798aead0a0ee5f9e6aeb763cc8b28396278e27d7792",
+    "D09.pdf": "3fc6ff452a127dac4fd0e68f415f5ab3c4908f081e916faf6f7bb96aeb703e50",
+    "D09.txt": "64269f571aa2a77292094c0f23abb43f56a196b0c44124d62a6b088f254a25b0",
+    "D10.json": "4ae618648b83df2dba72fbf093967ac59d7292cfbeb7cbb94c73442b05601055",
+    "D10.txt": "aba9c897a370aea33d9f0f1dfd2f0fb2d765dede11b124e93a754806fbea8a6a",
+    "D11.json": "fa1519e5342975c15fad1a00fb6729f02a23f9a4e92842e8324b5481df550f1b",
+    "D11.txt": "43159b01fc5dcfbc973f4d499662f0ded23a8fea8933b5d469ca2e8bb649f827",
+    "D12.json": "cea816f4cadf999a1bc7d75e6afe742cce5d864e705cd354d6076077d316c3dd",
+    "D12.txt": "2c027fc207029a0bea6aec8fadd0ca2959fdef8461f46d92cfd648cf7035e8f7"
+  },
+  "exemplos": {
+    "E01.json": "6388d95bdcd2d85f9425883465ea99ae019ff0ee22195a78656da038b83083cf",
+    "E01.txt": "ed8356fcad107365291adc3c85dda9be12da3763afc08c9b5f7448c66859802e",
+    "E02.json": "1e14de0884c58b026923e730e32ce7ef1e5b10c0fa96ef943047eb50e0322dd7",
+    "E02.txt": "158c96a8529c2b7671bf64340a0fa7e2d1036c086a9f68727f2d5481f14740b0"
+  }
+}
