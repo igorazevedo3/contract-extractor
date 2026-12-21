@@ -1,0 +1,16 @@
+{
+  "id":"D08", "origem":"sintetico", "familia":"carta_cenografia",
+  "fonte":"Minuta sintética original D08", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Porcelanas Vale Oblíquo Ltda.", "contratada":"Prisma de Barro Cenografia Ltda.",
+    "cnpj_contratante":null, "cnpj_contratada":"99783016000185",
+    "objeto":"montagem de estande modular para a feira de inverno", "inicio":null, "fim":null,
+    "valor_parcela_centavos":null, "valor_total_centavos":1435075, "periodicidade":null, "pagamento":null
+  },
+  "evidencias":{
+    "contratante":["À contratante Porcelanas Vale Oblíquo Ltda."], "contratada":["Na condição de contratada, Prisma de Barro Cenografia Ltda."],
+    "cnpj_contratada":["CNPJ sob o nº 99.783.016/0001-85"],
+    "objeto":["montagem de estande modular para a feira de inverno"], "valor_total_centavos":["preço total é de R$ 14.350,75"]
+  },
+  "conflitos":[], "alertas":{}
+}

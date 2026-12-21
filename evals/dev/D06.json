@@ -1,0 +1,16 @@
+{
+  "id":"D06", "origem":"sintetico", "familia":"acordo_quadro_editorial",
+  "fonte":"Minuta sintética original D06", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Editora Trilho de Argila Ltda.", "contratada":"Entrelinha Boreal Ltda.",
+    "cnpj_contratante":"99783011000152", "cnpj_contratada":"99783012000105",
+    "objeto":"revisão técnica de manuais de montagem", "inicio":"2026-09-08", "fim":null,
+    "valor_parcela_centavos":null, "valor_total_centavos":null, "periodicidade":null, "pagamento":null
+  },
+  "evidencias":{
+    "contratante":["Editora Trilho de Argila Ltda., CNPJ 99.783.011/0001-52, contrata"], "contratada":["contrata Entrelinha Boreal Ltda."],
+    "cnpj_contratante":["CNPJ 99.783.011/0001-52"], "cnpj_contratada":["CNPJ 99.783.012/0001-05"],
+    "objeto":["revisão técnica de manuais de montagem"], "inicio":["entra em vigor em 08/09/2026"]
+  },
+  "conflitos":[], "alertas":{"rescisao_com_aviso":["A rescisão por iniciativa de qualquer das partes exige aviso prévio de vinte dias."]}
+}

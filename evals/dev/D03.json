@@ -1,0 +1,21 @@
+{
+  "id":"D03", "origem":"sintetico", "familia":"quadro_monitoramento_enlaces",
+  "fonte":"Minuta sintética original D03", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Cerâmica Lago de Giz Ltda.", "contratada":"Nódulo Âmbar Redes Ltda.",
+    "cnpj_contratante":"99783005000103", "cnpj_contratada":"99783006000140",
+    "objeto":"monitoramento remoto dos enlaces da fábrica",
+    "inicio":"2026-07-01", "fim":"2026-12-31",
+    "valor_parcela_centavos":null, "valor_total_centavos":null,
+    "periodicidade":"mensal", "pagamento":"em 15 dias corridos do recebimento da nota fiscal"
+  },
+  "evidencias":{
+    "contratante":["Tomadora: Cerâmica Lago de Giz Ltda."], "contratada":["Prestadora: Nódulo Âmbar Redes Ltda."],
+    "cnpj_contratante":["CNPJ 99.783.005/0001-03"], "cnpj_contratada":["CNPJ 99.783.006/0001-40"],
+    "objeto":["monitoramento remoto dos enlaces da fábrica"],
+    "inicio":["Vigência: 01/07/2026"], "fim":["a 31/12/2026"],
+    "valor_parcela_centavos":["Mensalidade integral por todos os enlaces: R$ 1.480,00", "preço mensal integral por todos os enlaces é de R$ 1.840,00"],
+    "periodicidade":["Mensalidade integral", "preço mensal integral"], "pagamento":["em 15 dias corridos do recebimento da nota fiscal"]
+  },
+  "conflitos":["valor_parcela_centavos"], "alertas":{}
+}

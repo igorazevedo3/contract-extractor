@@ -1,0 +1,28 @@
+{
+  "id": "D10",
+  "origem": "publico",
+  "familia": "agu_14133_servicos_tic",
+  "fonte": "AGU, Câmara Nacional de Modelos de Licitações e Contratos da Consultoria-Geral da União. Termo de contrato modelo para Pregão Eletrônico para contratação de serviços/Solução de Tecnologia da Informação e Comunicação. Aprovado pela Secretaria de Governo Digital, AGO/2025. Cláusula segunda, primeira alternativa, antes de OU. DOCX: https://www.gov.br/agu/pt-br/composicao/cgu/cgu/modelos/licitacoesecontratos/14133/bens-e-servicos-de-tic/modelo-de-termo-de-contrato-tic-servicos-lei-no-14-133-ago-25.docx SHA-256: 0e86b8af94eb7d9a797d59ea68c34407c5a37785f4a4db4368219b696a1c33e3. Texto de word/document.xml, parágrafos w:p 50–52 em ordem documental (base 1), sem numeração automática.",
+  "permissao": "Citação literal para estudo da detecção de prorrogação automática, com autoria e origem em fonte: Lei 9.610/1998, art. 46, III, na medida justificada pelo estudo (https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html). O rodapé de https://www.gov.br/agu/pt-br/composicao/cgu/cgu/modelos/licitacoesecontratos/14133/bens-e-servicos-de-tic declara CC BY-ND 3.0 para todo o conteúdo do site (https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR). Não se presume autorização específica para adaptar o DOCX. Manter a atribuição junto ao excerto.",
+  "campos": {
+    "contratante": null,
+    "contratada": null,
+    "cnpj_contratante": null,
+    "cnpj_contratada": null,
+    "objeto": null,
+    "inicio": null,
+    "fim": null,
+    "valor_parcela_centavos": null,
+    "valor_total_centavos": null,
+    "periodicidade": null,
+    "pagamento": null
+  },
+  "evidencias": {},
+  "conflitos": [],
+  "alertas": {
+    "renovacao_automatica": [
+      "O prazo de vigência será automaticamente prorrogado, independentemente de termo aditivo, quando o objeto não for concluído no período firmado acima, ressalvadas as providências cabíveis no caso de culpa do contratado, previstas neste instrumento.",
+      "O prazo de vigência será automaticamente prorrogado, independentemente de termo aditivo, quando o objeto não for concluído no período firmado acima"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id":"D07", "origem":"sintetico", "familia":"subscricao_cotacoes",
+  "fonte":"Minuta sintética original D07", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Malharia Lótus de Zinco Ltda.", "contratada":"Índice Fio Azul S.A.",
+    "cnpj_contratante":"99783013000141", "cnpj_contratada":"99783014000196",
+    "objeto":"entrega semanal de boletins de cotação de fibras têxteis", "inicio":"2026-03-01", "fim":"2028-02-29",
+    "valor_parcela_centavos":980000, "valor_total_centavos":1960000,
+    "periodicidade":"anual", "pagamento":"no primeiro dia útil de março"
+  },
+  "evidencias":{
+    "contratante":["Assinante (contratante): Malharia Lótus de Zinco Ltda."], "contratada":["Provedora (contratada): Índice Fio Azul S.A."],
+    "cnpj_contratante":["CNPJ 99.783.013/0001-41"], "cnpj_contratada":["CNPJ 99.783.014/0001-96"],
+    "objeto":["entrega semanal de boletins de cotação de fibras têxteis"], "inicio":["início em 01/03/2026"], "fim":["término em 29/02/2028"],
+    "valor_parcela_centavos":["duas parcelas anuais de R$ 9.800,00"], "valor_total_centavos":["valor total de R$ 19.600,00"],
+    "periodicidade":["parcelas anuais"], "pagamento":["no primeiro dia útil de março"]
+  },
+  "conflitos":[], "alertas":{
+    "multa":["A revenda de boletins sujeitará a assinante a multa de 10% do valor total."],
+    "renovacao_automatica":["O acesso será renovado automaticamente por igual período ao fim da subscrição."],
+    "rescisao_com_aviso":["É facultado às partes rescindir a subscrição mediante notificação prévia de 45 dias."]
+  }
+}

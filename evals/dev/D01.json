@@ -1,0 +1,21 @@
+{
+  "id":"D01", "origem":"sintetico", "familia":"manutencao_compressores",
+  "fonte":"Minuta sintética original D01", "permissao":"Uso e redistribuição livres",
+  "campos":{
+    "contratante":"Fiação Nove Dunas Ltda.", "contratada":"Termolume Oficinas Ltda.",
+    "cnpj_contratante":"99783001000117", "cnpj_contratada":"99783002000161",
+    "objeto":"manutenção preventiva dos compressores da tecelagem",
+    "inicio":"2026-04-01", "fim":"2027-03-31",
+    "valor_parcela_centavos":320000, "valor_total_centavos":3840000,
+    "periodicidade":"mensal", "pagamento":"até o dia 10 do mês seguinte ao serviço"
+  },
+  "evidencias":{
+    "contratante":["Contratante: Fiação Nove Dunas Ltda."], "contratada":["Contratada: Termolume Oficinas Ltda."],
+    "cnpj_contratante":["CNPJ 99.783.001/0001-17"], "cnpj_contratada":["CNPJ 99.783.002/0001-61"],
+    "objeto":["manutenção preventiva dos compressores da tecelagem"],
+    "inicio":["Vigência de 01/04/2026"], "fim":["a 31/03/2027"],
+    "valor_parcela_centavos":["12 parcelas mensais de R$ 3.200,00"], "valor_total_centavos":["preço total do contrato é de R$ 38.400,00"],
+    "periodicidade":["12 parcelas mensais"], "pagamento":["até o dia 10 do mês seguinte ao serviço"]
+  },
+  "conflitos":[], "alertas":{"multa":["O atraso no pagamento sujeita a contratante a multa de 2% sobre a parcela vencida."]}
+}
