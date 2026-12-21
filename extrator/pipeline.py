@@ -20,7 +20,10 @@ Ausência: valor null e trechos []. Conflito: null e trechos de todos os candida
 Nomes das partes sem CNPJ. CNPJ em maiúsculas sem pontuação. Datas completas AAAA-MM-DD.
 Objeto e pagamento: texto literal curto. Valores em inteiros de centavos de BRL, com papel
 e quantidade na citação. Diferencie parcela e total explícitos. Não calcule datas ou totais.
-Periodicidade do pagamento: unica, mensal, trimestral, anual ou outra. Demais valores texto.
+Trechos só de parcelas ou mensalidades não sustentam total. Sem valor total escrito,
+use valor null e trechos [] para valor_total_centavos, mesmo com quantidade explícita.
+Periodicidade do pagamento: unica, mensal, trimestral, anual ou outra. Para pagamento
+semanal ou parcelas semanais use outra. Demais valores texto.
 Para cada alerta liste frases literais completas aplicáveis ou []: multa ou penalidade,
 renovação ou prorrogação automática, rescisão ou extinção condicionada a aviso prévio.
 Desconsidere negações. Na correção devolva a proposta completa alterando só os alvos pedidos.'''

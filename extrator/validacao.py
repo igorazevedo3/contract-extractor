@@ -4,7 +4,7 @@ import re
 from datetime import date
 
 from .documento import localizar
-from .precos import buscar_evidencias
+from .precos import ROTULO, buscar_evidencias
 from .schema import Alerta, Campo, CamposPropostos, Ficha, Pendencia
 
 
@@ -37,7 +37,7 @@ def _cnpj(valor, trecho):
     return any(re.sub(r'[./-]', '', c) == valor for c in re.findall(padrao, trecho.upper()))
 
 
-def _data(valor, trecho):
+def _data(chave, valor, evidencia, bloco, inicio):
     try:
         d = date.fromisoformat(valor)
     except ValueError:
@@ -45,8 +45,15 @@ def _data(valor, trecho):
     if d.isoformat() != valor:
         return False
     mes = MESES[d.month - 1]
-    formato = rf'0?{d.day}(?:/0?{d.month}/| de {mes} de ){d.year}|{valor}'
-    return bool(re.search(rf'\b(?:{formato})\b', trecho, re.I))
+    formato = rf'0?{d.day}(?:/0?{d.month}/|\s+de\s+{mes}\s+de\s+){d.year}|{valor}'
+    for data in re.finditer(rf'\b(?:{formato})\b', evidencia.trecho, re.I):
+        antes = bloco.trecho[:inicio + data.start()]
+        # Limitar o rótulo à data atual, inclusive em intervalos com duas datas.
+        rotulos = re.findall(r'\b(início|inicio|inicial|fim|término|termino|final|encerramento)\b',
+                             re.split(r'[.;!?\d]', antes.lower())[-1])
+        if not rotulos or (rotulos[-1] in ('início', 'inicio', 'inicial')) == (chave == 'inicio'):
+            return True
+    return False
 
 
 def _papel_compativel(chave, bloco, posicao):
@@ -73,8 +80,10 @@ def _sustenta(chave, valor, evidencia, bloco, inicio):
         digitos = re.search(r'[./-]?'.join(valor), evidencia.trecho, re.I)
         return digitos and _papel_compativel(chave, bloco, inicio + digitos.start())
     if chave in ('inicio', 'fim'):
-        return _data(valor, trecho)
+        return _data(chave, valor, evidencia, bloco, inicio)
     if chave == 'periodicidade':
+        if valor == 'semanal':
+            return re.search(r'\bseman(?:al|ais)\b', trecho, re.I)
         return valor in PERIODOS and re.search(rf'\b(?:{PERIODOS[valor]})\b', trecho, re.I)
     literal = re.search(r'\s+'.join(map(re.escape, valor.split())), evidencia.trecho)
     if literal and chave in ('contratante', 'contratada'):
@@ -86,21 +95,26 @@ def _aplicavel(tipo, evidencia, bloco, inicio):
     trecho = evidencia.trecho.lower()
     if not all(re.search(p, trecho) for p in ALERTAS[tipo]):
         return False
-    # Incluir a negação mesmo quando a citação começa depois dela.
+    # A citação pode omitir a negação em qualquer das extremidades.
     antes = re.split(r'[.;!?]', bloco.trecho[:inicio])[-1].lower()
     contexto = antes + trecho
+    if trecho[-1] not in '.;!?':
+        restante = bloco.trecho[inicio + len(evidencia.trecho):]
+        contexto += re.split(r'[.;!?]', restante, 1)[0].lower()
     if re.search(r'\b(?:sem|não|nenhum[ao]?|inexiste|dispensa|isenta)\b[^.;!?]{0,65}'
                  r'(?:multa|penalidade|moratória|renov|prorrog|aviso|notificaç|comunicaç)', contexto):
         return False
-    return not re.search(r'(?:multa|renovação|aviso|notificação)\b[^.;!?]{0,25}'
-                         r'(?:não (?:se aplica|será|é)|dispensad|inaplicável)', contexto)
+    return not re.search(r'(?:multa|penalidade|moratória|renovação|prorrogação|aviso|notificação)\b'
+                         r'[^.;!?]{0,40}(?:não\s+(?:se\s+)?(?:aplic|incid|será|é|ocorr|haver|exig)'
+                         r'|dispensad|inaplicável)', contexto)
 
 
 def _quantidades(documento):
     numeros = 'zero uma duas três quatro cinco seis sete oito nove dez onze doze'.split()
     quantidades = set()
     for bloco in documento:
-        for n in re.findall(r'\b(\w+)\s+(?:parcelas|mensalidades)\b', bloco.trecho.lower()):
+        padrao = r'\b(\w+)(?:\s*\([\w\s-]+\))?\s+(?:parcelas|mensalidades)\b'
+        for n in re.findall(padrao, bloco.trecho.lower()):
             if n.isdecimal():
                 quantidades.add(int(n))
             elif n in numeros:
@@ -131,9 +145,18 @@ def validar(documento, proposta, documento_id):
             continue
         if valor is None and not candidato.trechos and not valores:
             continue
-        locais = [local for t in candidato.trechos for local in localizar(documento, t)]
+        por_trecho = [list(localizar(documento, t)) for t in candidato.trechos]
+        locais = [local for grupo in por_trecho for local in grupo]
+        if chave == TOTAL and valor is None and not valores:
+            # Só ignorar citações reais exclusivamente de parcelas. Uma invenção
+            # ou um preço proposto sem apoio continua sujeito à correção.
+            rotulos = [set(ROTULO.findall(t.lower())) for t in candidato.trechos]
+            if all(por_trecho) and all(r and r.isdisjoint({'total', 'global'}) for r in rotulos):
+                continue
         apoio = [e for e, b, i in locais if _sustenta(chave, valor, e, b, i)]
         if apoio and (chave not in PRECOS or valor in valores):
+            if chave == 'periodicidade' and valor == 'semanal':
+                valor = 'outra'
             campos[chave] = Campo(valor=valor, situacao='confirmado', evidencias=apoio)
         else:
             motivo = 'CNPJ inválido ou sem suporte' if chave.startswith('cnpj_') else 'valor ou trecho sem suporte'

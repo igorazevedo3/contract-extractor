@@ -195,6 +195,71 @@ def test_cli_erro_json_sem_chamada(api, capsys):
     assert json.loads(capsys.readouterr().out)['erro'] and not api[1]
 
 
+@pytest.mark.parametrize('chave,rotulo,citacao', [
+    ('inicio', 'Fim', 'Fim: 01/04/2026'),
+    ('inicio', 'Término da vigência', '01/04/2026'),
+    ('fim', 'Início', '01/04/2026'),
+])
+def test_data_com_papel_invertido(api, chave, rotulo, citacao):
+    a = proposta('D10')
+    a[chave] = {'valor': '2026-04-01', 'trechos': [citacao]}
+    api[0].extend([resposta(a), busca(chave), resposta(a)])
+    f = executar(texto('D10') + f'\n\n{rotulo}: 01/04/2026')['final']
+    assert f['campos'][chave]['situacao'] == 'pendente'
+    assert f['campos'][chave]['valor'] is None
+
+
+@pytest.mark.parametrize('quantidade,total', [('12 (doze)', '900,00'), ('9 (nove)', '900,00')])
+def test_quantidade_com_extenso_entre_parenteses(api, quantidade, total):
+    parcela = f'{quantidade} parcelas mensais de R$ 100,00'
+    preco = f'total de R$ {total}'
+    a = proposta('D10')
+    a[PARCELA] = {'valor': 10000, 'trechos': [parcela]}
+    a[TOTAL] = {'valor': 90000, 'trechos': [preco]}
+    api[0].extend([resposta(a), busca(PARCELA, TOTAL), resposta(a)])
+    f = executar(texto('D10') + f'\n\n{parcela}, {preco}')['final']
+    esperado = 'pendente' if quantidade.startswith('12') else 'confirmado'
+    assert {f['campos'][k]['situacao'] for k in (PARCELA, TOTAL)} == {esperado}
+
+
+@pytest.mark.parametrize('citacao', ['Multa não incidirá.', 'Multa', 'Multa não'])
+def test_negacao_posterior_no_bloco(api, citacao):
+    a = proposta('D10')
+    a['multa'] = [citacao]
+    api[0].extend([resposta(a), busca('multa'), resposta(a)])
+    f = executar(texto('D10') + '\n\nMulta não incidirá.')['final']
+    assert [x['tipo'] for x in f['alertas']] == ['renovacao_automatica']
+
+
+@pytest.mark.parametrize('trecho', ['seis mensalidades', 'seis mensalidades de R$ 875,50 cada'])
+def test_total_nulo_com_trecho_de_parcela_e_ausente(api, trecho):
+    a = proposta('D02')
+    a[TOTAL]['trechos'] = [trecho]
+    api[0].extend([resposta(a), busca(TOTAL), resposta(a)])
+    r = executar(texto('D02'))
+    assert r['final']['campos'][TOTAL] == {'valor': None, 'situacao': 'ausente', 'evidencias': []}
+    assert r['final']['estado'] == 'completo' and len(r['eventos']) == 1
+    assert r['primeira'] == a
+
+
+def test_total_nulo_com_citacao_inventada_persistente(api):
+    a = proposta('D02')
+    a[TOTAL]['trechos'] = ['Total de R$ 5.253,00']
+    api[0].extend([resposta(a), busca(TOTAL), resposta(a)])
+    f = executar(texto('D02'))['final']
+    assert f['campos'][TOTAL]['situacao'] == 'pendente' and f['estado'] == 'revisar'
+
+
+@pytest.mark.parametrize('valor', ['semanal', 'outra'])
+def test_periodicidade_semanal_com_apoio_plural(api, valor):
+    a = proposta('D09')
+    a['periodicidade'] = {'valor': valor, 'trechos': ['parcelas semanais']}
+    api[0].extend([resposta(a), busca('periodicidade'), resposta(a)])
+    r = executar((DEV / 'D09.pdf').read_bytes())
+    assert r['final']['campos']['periodicidade']['valor'] == 'outra'
+    assert r['primeira'] == a and len(r['eventos']) == 1
+
+
 @pytest.mark.parametrize('falha', ['api', 'argumento', 'recusa', 'schema'])
 def test_erros_explicitos(api, falha):
     item = mensagem()
