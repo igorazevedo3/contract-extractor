@@ -58,6 +58,25 @@ def test_ilegivel_antes_da_api(api):
     assert not api[1]
 
 
+def test_pdf_localiza_uma_vez_por_pagina_no_bloco_inicial():
+    from extrator.documento import ler, localizar
+
+    pdf = PdfWriter()
+    pagina = PdfReader(DEV / 'D09.pdf').pages[0]
+    pdf.add_page(pagina)
+    pdf.add_page(pagina)
+    buf = BytesIO()
+    pdf.write(buf)
+    documento = ler(buf.getvalue())
+    trecho = 'aparas de papel. A contratada fornecerá comprovante de pesagem a cada viagem. A contratante'
+    locais = list(localizar(documento, trecho))
+    assert [(e.pagina, e.paragrafo) for e, _, _ in locais] == [(1, 4), (2, 4)]
+    for e, bloco, inicio in locais:
+        assert e.trecho == trecho.replace('. A', '.\nA')
+        assert bloco.trecho[inicio:inicio + len(e.trecho)] == e.trecho
+    assert not list(localizar(documento, 'de antecedência. PACTO DE COLETA'))
+
+
 @pytest.mark.parametrize('caso', [f'D{i:02}' for i in range(1, 13)])
 def test_validacao_dos_casos_dev(api, caso):
     dados = proposta(caso)
@@ -199,6 +218,8 @@ def test_cli_erro_json_sem_chamada(api, capsys):
     ('inicio', 'Fim', 'Fim: 01/04/2026'),
     ('inicio', 'Término da vigência', '01/04/2026'),
     ('fim', 'Início', '01/04/2026'),
+    ('inicio', 'Assinatura', 'Assinatura: 01/04/2026'),
+    ('fim', 'Data de assinatura', '01/04/2026'),
 ])
 def test_data_com_papel_invertido(api, chave, rotulo, citacao):
     a = proposta('D10')
@@ -220,6 +241,38 @@ def test_quantidade_com_extenso_entre_parenteses(api, quantidade, total):
     f = executar(texto('D10') + f'\n\n{parcela}, {preco}')['final']
     esperado = 'pendente' if quantidade.startswith('12') else 'confirmado'
     assert {f['campos'][k]['situacao'] for k in (PARCELA, TOTAL)} == {esperado}
+
+
+@pytest.mark.parametrize('quantidade,total,esperado', [
+    ('Treze', 90000, 'pendente'), ('Quatorze', 90000, 'pendente'),
+    ('Vinte e quatro', 240000, 'confirmado'), ('Vinte e quatro', 40000, 'pendente'),
+    ('Trinta e seis', 360000, 'confirmado'), ('Sessenta', 90000, 'pendente'),
+    ('Cento e vinte', 200000, 'pendente'),
+    ('Mil e vinte', 200000, 'pendente'),
+])
+def test_quantidade_por_extenso(api, quantidade, total, esperado):
+    parcela = f'{quantidade} parcelas de R$ 100,00'
+    preco = f'total de R$ {total // 100},00'
+    a = proposta('D10')
+    a[PARCELA] = {'valor': 10000, 'trechos': [parcela]}
+    a[TOTAL] = {'valor': total, 'trechos': [preco]}
+    api[0].extend([resposta(a), busca(PARCELA, TOTAL), resposta(a)])
+    f = executar(texto('D10') + f'\n\n{parcela}, {preco}')['final']
+    assert {f['campos'][k]['situacao'] for k in (PARCELA, TOTAL)} == {esperado}
+
+
+@pytest.mark.parametrize('frase,alvos', [
+    ('A rescisão poderá ocorrer sem multa nem aviso prévio.', ['multa', 'rescisao_com_aviso']),
+    ('A rescisão dispensa aviso prévio e multa.', ['multa', 'rescisao_com_aviso']),
+    ('A multa é indevida.', ['multa']),
+])
+def test_negacao_coordenada_ou_indevida(api, frase, alvos):
+    a = proposta('D08')
+    for alvo in alvos:
+        a[alvo] = [frase]
+    api[0].extend([resposta(a), busca(*alvos), resposta(a)])
+    r = executar(texto('D08') + '\n\n' + frase)
+    assert r['erro'] is None and r['final']['alertas'] == []
 
 
 @pytest.mark.parametrize('citacao', ['Multa não incidirá.', 'Multa', 'Multa não'])

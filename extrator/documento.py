@@ -2,6 +2,7 @@
 
 import re
 from io import BytesIO
+from itertools import groupby
 
 from pypdf import PdfReader
 
@@ -32,6 +33,19 @@ def localizar(documento, trecho):
     if not trecho.strip():
         return
     padrao = re.compile(r'\s+'.join(map(re.escape, trecho.split())))
-    for bloco in documento:
-        for m in padrao.finditer(bloco.trecho):
-            yield bloco.model_copy(update={'trecho': m.group()}), bloco, m.start()
+    for pagina, grupo in groupby(documento, key=lambda b: b.pagina):
+        if pagina is None:
+            for bloco in grupo:
+                for m in padrao.finditer(bloco.trecho):
+                    yield bloco.model_copy(update={'trecho': m.group()}), bloco, m.start()
+            continue
+        # Uma única busca por página. Repor o contexto das linhas alcançadas
+        # para que posição, rótulos e negações continuem relativos ao bloco.
+        linhas = list(grupo)
+        texto = '\n'.join(b.trecho for b in linhas)
+        for m in padrao.finditer(texto):
+            primeira = texto.count('\n', 0, m.start())
+            inicio = texto.rfind('\n', 0, m.start()) + 1
+            fim = texto.find('\n', m.end())
+            bloco = linhas[primeira].model_copy(update={'trecho': texto[inicio:fim if fim >= 0 else None]})
+            yield bloco.model_copy(update={'trecho': m.group()}), bloco, m.start() - inicio

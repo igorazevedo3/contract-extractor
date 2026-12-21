@@ -49,8 +49,10 @@ def _data(chave, valor, evidencia, bloco, inicio):
     for data in re.finditer(rf'\b(?:{formato})\b', evidencia.trecho, re.I):
         antes = bloco.trecho[:inicio + data.start()]
         # Limitar o rótulo à data atual, inclusive em intervalos com duas datas.
-        rotulos = re.findall(r'\b(início|inicio|inicial|fim|término|termino|final|encerramento)\b',
-                             re.split(r'[.;!?\d]', antes.lower())[-1])
+        contexto = re.split(r'[.;!?\d]', antes.lower())[-1]
+        rotulos = re.findall(r'\b(início|inicio|inicial|fim|término|termino|final|encerramento)\b', contexto)
+        if not rotulos and re.search(r'\b(?:assinatura|assinad[ao])\b', contexto):
+            continue
         if not rotulos or (rotulos[-1] in ('início', 'inicio', 'inicial')) == (chave == 'inicio'):
             return True
     return False
@@ -122,25 +124,39 @@ def _aplicavel(tipo, evidencia, bloco, inicio):
                'rescisao_com_aviso': r'aviso|notificaç\w*|comunicaç\w*'}
     alvo = rf'\b(?:{nucleos[tipo]})\b'
     outros = '|'.join(p for k, p in nucleos.items() if k != tipo)
+    negativa = r'\b(?:sem|nem|não|nenhum[ao]?|inexiste|dispensa|isenta)\b'
+    # A negação de uma lista também rege o segundo termo coordenado.
+    lista = rf'\b(?:{outros})\b(?:\s+prévi[ao])?\s+(?:e|ou|nem)\s+'
+    if re.search(negativa + r'[^.;!?,]{0,35}' + lista + alvo, contexto):
+        return False
     for parte in re.split(rf'\b(?:mas|porém|contudo|{outros})\b', contexto):
-        if re.search(r'\b(?:sem|não|nenhum[ao]?|inexiste|dispensa|isenta)\b[^.;!?]{0,65}' + alvo, parte):
+        if re.search(negativa + r'[^.;!?]{0,65}' + alvo, parte):
             return False
         if re.search(alvo + r'[^.;!?]{0,40}(?:não\s+(?:se\s+)?(?:aplic|incid|será|é|ocorr|haver|exig)'
-                     r'|dispensad|inaplicável)', parte):
+                     r'|dispensad|inaplicável|indevid[ao]\b)', parte):
             return False
     return True
 
 
 def _quantidades(documento):
-    numeros = 'zero uma duas três quatro cinco seis sete oito nove dez onze doze'.split()
+    simples = ('zero uma duas três quatro cinco seis sete oito nove dez onze doze treze '
+               'quatorze quinze dezesseis dezessete dezoito dezenove').split()
+    numeros = {nome: n for n, nome in enumerate(simples)}
+    numeros.update(um=1, dois=2, catorze=14, cem=100, cento=100)
+    dezenas = 'vinte trinta quarenta cinquenta sessenta setenta oitenta noventa'.split()
+    numeros.update({nome: 10 * n for n, nome in enumerate(dezenas, 2)})
+    termo = r'(?:' + '|'.join(numeros) + r'|mil|\w+cent[ao]s|milhão|milhões)'
+    padrao = rf'\b(\d+|{termo}(?:\s+e\s+{termo})*)(?:\s*\([\w\s-]+\))?\s+(?:parcelas|mensalidades)\b'
     quantidades = set()
     for bloco in documento:
-        padrao = r'\b(\w+)(?:\s*\([\w\s-]+\))?\s+(?:parcelas|mensalidades)\b'
         for n in re.findall(padrao, bloco.trecho.lower()):
             if n.isdecimal():
                 quantidades.add(int(n))
-            elif n in numeros:
-                quantidades.add(numeros.index(n))
+            else:
+                partes = re.split(r'\s+e\s+', n)
+                if any(p not in numeros for p in partes):
+                    return None  # Nunca usar apenas a cauda de um numeral não suportado.
+                quantidades.add(sum(numeros[p] for p in partes))
     return quantidades
 
 
@@ -192,10 +208,15 @@ def validar(documento, proposta, documento_id):
             registrar(chave, 'datas invertidas', inicio.evidencias + fim.evidencias)
     parcela, total = campos[PARCELA], campos[TOTAL]
     quantidades = _quantidades(documento)
-    if (parcela.valor is not None and total.valor is not None and len(quantidades) == 1
-            and parcela.valor * quantidades.pop() != total.valor):
-        for chave in PRECOS:
-            registrar(chave, 'soma das parcelas difere do total', parcela.evidencias + total.evidencias)
+    if parcela.valor is not None and total.valor is not None:
+        motivo = None
+        if quantidades is None:
+            motivo = 'quantidade de parcelas não interpretada'
+        elif len(quantidades) == 1 and parcela.valor * quantidades.pop() != total.valor:
+            motivo = 'soma das parcelas difere do total'
+        if motivo:
+            for chave in PRECOS:
+                registrar(chave, motivo, parcela.evidencias + total.evidencias)
 
     for chave in ('contratante', 'contratada', 'inicio'):
         if campos[chave].situacao == 'ausente':
