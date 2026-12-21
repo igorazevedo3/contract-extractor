@@ -22,7 +22,7 @@
 | ID | Branch proposta | Entrega | Depende de | Estado |
 |---|---|---|---|---|
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
-| 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | In progress |
+| 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Backlog |
 | 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
@@ -53,8 +53,8 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Limites:** a técnica desta onda é zero-shot. A comparação de prompts fica na Onda 03 e a revisão interativa na 04. O conjunto H permanece fechado.
 
-- [ ] Em `tests/test_extracao.py`, cobrir PDF textual, página sem texto, CNPJ inválido, datas invertidas, negação de multa, trecho inexistente, recusa e estouro da rodada. Rodar `uv run pytest tests/test_extracao.py`.
-- [ ] Em `extrator/documento.py`, `schema.py`, `validacao.py` e `pipeline.py` dentro de `extrator/`, generalizar a prova em `extrair(entrada: str | bytes, tecnica: str) -> Execucao`. `Execucao` contém primeira resposta, ficha final ou erro e eventos sem conteúdo sensível. Reutilizar a correção da prova.
+- [x] Em `tests/test_extracao.py`, cobrir PDF textual, página sem texto, CNPJ inválido, datas invertidas, negação de multa, trecho inexistente, recusa e estouro da rodada. Rodar `uv run pytest tests/test_extracao.py`.
+- [x] Em `extrator/documento.py`, `schema.py`, `validacao.py` e `pipeline.py` dentro de `extrator/`, generalizar a prova em `extrair(entrada: str | bytes, tecnica: str) -> Execucao`. `Execucao` contém primeira resposta, ficha final ou erro e eventos sem conteúdo sensível. Reutilizar a correção da prova.
 - [ ] **Igor:** executar `uv run --env-file .env python -m extrator.pipeline D01`, repetir com D03 e D09; localizar a evidência de preço, conferir a pendência do conflito e abrir a página do PDF indicada na ficha.
 
 ### 03 — Comparação em D

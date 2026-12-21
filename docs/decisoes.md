@@ -35,3 +35,26 @@ Uma execução natural por caso com `gpt-5.4-mini-2026-03-17`. Custos calculados
 | D03 | Proposta inicial de R$ 1.480; parcela final nula e conflito sinalizado | 3 | 1.114 / 198 | 3.576,79 ms | 0,00172650 |
 
 Em D03, o código detectou R$ 1.480 no parágrafo 2 e R$ 1.840 no 4. Após uma rodada com `buscar_evidencias`, a validação manteve os dois trechos para revisão. Essa divergência espontânea dispensou a injeção de falha. O teste confirma que o fluxo evita confirmar um dos preços arbitrariamente. Não isola o ganho da ferramenta sobre a regra local.
+
+## Onda 02 — ficha completa
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Separar proposta do modelo e ficha validada | Deixar o modelo decidir se um campo está confirmado | Uma divergência de preço não descarta a identificação das partes. |
+| Localizar a citação no original | Confiar em números de página gerados pelo modelo | No PDF, o bloco é a linha inicial do trecho na página. No TXT, é um parágrafo separado por linha vazia. |
+| Reusar o ciclo de ferramenta da prova e aplicar só as mudanças solicitadas | Refazer a ficha inteira | Limita a uma rodada e preserva campos confirmados. A ferramenta devolve todos os parágrafos como contexto, com custo adicional em textos longos. |
+
+**O que falhou:** D02 gerou revisão desnecessária por citar as parcelas sem apresentar um total. D09 oscilou na periodicidade e no trecho da parcela. Explicitamos que preço total precisa estar escrito e que frequência semanal é `outra`. Permitimos verificar o parágrafo de uma citação de preço curta apenas quando o valor e o papel são inequívocos. Uma nova execução por si só não isola o efeito desses ajustes.
+
+**Regressões encontradas na revisão:** confundimos assinatura com início, perdemos quantidades por extenso e deixamos a negação de uma cláusula cancelar outra. Adicionamos testes inclusive para distinguir “multa indevida” de “multa por cobrança indevida”. São regras locais: novas redações e PDFs em colunas ainda podem gerar erros.
+
+### Verificação funcional zero-shot · código `44f257a`
+
+| Caso | Resultado observado | Chamadas | Custo calculado (US$) |
+|---|---|---:|---:|
+| D01 | Completo, parcela R$ 3.200 e total R$ 38.400 | 1 | 0,00283950 |
+| D02 | Completo, parcela R$ 875,50 e total ausente | 1 | 0,00225525 |
+| D03 | Revisar preço, duas evidências conflitantes após uma rodada | 3 | 0,00638100 |
+| D09 | PDF completo, parcela R$ 900, total R$ 7.200 na página 1, bloco 9; três tipos de alerta | 1 | 0,00264450 |
+
+Custos baseados nos tokens da API e nas tarifas da stack. A tabela mostra a última execução de desenvolvimento, sem as tentativas anteriores. O estado `completo` significa que as checagens locais não encontraram pendências. A precisão por campo será medida na Onda 03.
