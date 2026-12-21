@@ -1,0 +1,12 @@
+[project]
+name = "extrator-contratos"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["openai>=2,<3", "pydantic>=2,<3", "pypdf>=6"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
