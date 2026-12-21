@@ -22,7 +22,7 @@
 | ID | Branch proposta | Entrega | Depende de | Estado |
 |---|---|---|---|---|
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
-| 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Backlog |
+| 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | In progress |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Backlog |
 | 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
@@ -36,15 +36,26 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 - [x] Primeiro escrever `evals/dev/`, `evals/manifesto.json` e dois exemplos separados em `evals/exemplos/`. Preparar H em pacote separado sob guarda de Igor. Revisar origem, gabaritos, cobertura e hashes com Igor antes de rodar o extrator. Guardar no repositório só o compromisso de integridade de H até a abertura.
 - [x] Criar `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`, `scripts/verify.sh` e `.github/workflows/ci.yml`. Em `tests/test_risco.py`, simular troca de parcela por total, argumento inválido e conflito persistente. Rodar `uv run pytest tests/test_risco.py` antes e depois da implementação.
 - [x] Em `extrator/risco.py`, implementar `provar(texto: str) -> dict` com preço, trecho, pendências e eventos. Rodar primeiro a extração natural de D01–D03. Se não houver erro espontâneo, injetar troca de valores em teste separado para exercitar a ferramenta real, sem contar isso como ganho do prompt.
-- [ ] **Igor:** seguir o [roteiro da PR #1](https://github.com/igorazevedo3/contract-extractor/pull/1#issuecomment-7915268370) para validar a entrega antes do merge. A prova testa viabilidade, não mede superioridade.
+- [x] **Igor:** seguir o [roteiro da PR #1](https://github.com/igorazevedo3/contract-extractor/pull/1#issuecomment-7915268370) para validar a entrega antes do merge. A prova testa viabilidade, não mede superioridade.
 
 ### 02 — Extração completa
 
-**Aceite:** cumprir os critérios funcionais da especificação; impedir que uma pendência invalide dados independentes ou que uma falha apareça como sucesso.
+**Objetivo obrigatório:** transformar texto ou PDF em uma ficha com 11 campos e três tipos de alerta, preservando o que foi confirmado mesmo quando outro campo requer revisão.
+
+| ID | Aceite antes da implementação | Como verificar |
+|---|---|---|
+| AC01 | Preservar página e parágrafo no PDF e parágrafo no texto. Rejeitar entrada vazia, PDF corrompido ou página sem texto antes da API. | D09 em PDF e TXT; arquivos inválidos simulados com zero chamadas. |
+| AC02 | Emitir os 11 campos da [especificação](especificacao.md), com tipos canônicos e evidências literais localizáveis. | D01 distingue parcela e total. D02 mantém total ausente. Valor sem suporte não pode ser confirmado. |
+| AC03 | Isolar divergências de CNPJ, datas, aritmética ou preços. Lacunas críticas geram revisão. | D03 mantém ambos os preços como evidências da pendência e preserva as partes confirmadas. Simular dígito inválido, datas invertidas e soma inconsistente. |
+| AC04 | Sinalizar multa, renovação automática e rescisão com aviso, uma vez por categoria e com trecho aplicável. | D10–D12 como excertos; testar negação, repetição e citação inexistente. |
+| AC05 | Preservar a primeira resposta, corrigir apenas itens afetados e revalidar no máximo uma rodada. | Simular conflito persistente, argumento inválido, recusa e falha de API. Conferir que nenhum erro vira ficha vazia aprovada. |
+| AC06 | Entregar CLI com resultado automático, custo e duração por chamada. Eventos sem texto, prompt ou segredo. | Rodar D01, D03 e D09; verificar regressões da Onda 01, gate local e CI sem chave. |
+
+**Limites:** a técnica desta onda é zero-shot. A comparação de prompts fica na Onda 03 e a revisão interativa na 04. O conjunto H permanece fechado.
 
 - [ ] Em `tests/test_extracao.py`, cobrir PDF textual, página sem texto, CNPJ inválido, datas invertidas, negação de multa, trecho inexistente, recusa e estouro da rodada. Rodar `uv run pytest tests/test_extracao.py`.
 - [ ] Em `extrator/documento.py`, `schema.py`, `validacao.py` e `pipeline.py` dentro de `extrator/`, generalizar a prova em `extrair(entrada: str | bytes, tecnica: str) -> Execucao`. `Execucao` contém primeira resposta, ficha final ou erro e eventos sem conteúdo sensível. Reutilizar a correção da prova.
-- [ ] **Igor:** executar `uv run python -m extrator.pipeline D01` e `uv run python -m extrator.pipeline D03`; localizar a evidência de preço e conferir a pendência do conflito.
+- [ ] **Igor:** executar `uv run --env-file .env python -m extrator.pipeline D01`, repetir com D03 e D09; localizar a evidência de preço, conferir a pendência do conflito e abrir a página do PDF indicada na ficha.
 
 ### 03 — Comparação em D
 
