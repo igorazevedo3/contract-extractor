@@ -1,0 +1,70 @@
+# Extrator de contratos — plano de implementação
+
+> Para agentes: usar `executing-plans` para execução acompanhada ou `subagent-driven-development` se Igor escolher delegação. Uma onda por vez.
+
+**Objetivo:** publicar uma demo reproduzível e comparar três técnicas de prompting com o mesmo extrator.
+
+**Arquitetura:** [fluxo B](03-fluxo.md), com checagens locais e uma rodada de correção por ferramentas. Medir antes e depois dessa rodada, antes da revisão humana.
+
+**Stack:** Python, OpenAI Responses API, Pydantic, pypdf, pytest e Streamlit Community Cloud. [Especificação e metas](especificacao.md).
+
+## Regras comuns
+
+- Apenas contratos públicos reutilizáveis ou sintéticos, sem dados pessoais ou de clientes. Sem OCR. Modelo `gpt-5.4-mini-2026-03-17`, esforço `none`. Teto médio de US$ 0,05 por contrato, incluindo correção.
+- Antes da primeira execução, congelar todos os documentos, gabaritos e partições. Antes da avaliação final, congelar também o candidato. Nenhum resultado humano entra na nota automática.
+- A pasta inicial contém somente documentação. Antes de abrir a primeira PR, confirmar com Igor repositório remoto, base, autorização de instalação e versão Python compatível com a hospedagem. Proposta: `main`, `wave/NN-slug`, `uv`, `.python-version` compartilhado com CI, workflow `CI`, gate `./scripts/verify.sh` sem rede nem chave durante os testes.
+- Por onda: aprovar aceite antes do código, abrir PR em rascunho, escrever teste que falha, implementar o mínimo e repetir o teste. Registrar em `docs/decisoes.md` o que foi decidido, alternativa, motivo, falhas e correções. Commits pequenos por responsabilidade.
+- Só entregar para revisão com gate local e CI do último commit verdes. Explicar cada parte e seu motivo, incluir passos manuais e resultado esperado na PR. Igor testa e faz o merge; aguardar ordem para a próxima onda.
+
+## Plano operacional
+
+| ID | Branch proposta | Entrega | Depende de | Estado |
+|---|---|---|---|---|
+| 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Backlog |
+| 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Backlog |
+| 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Backlog |
+| 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
+| 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
+
+Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
+
+### 01 — O modelo corrige o preço sem inventar um total?
+
+**Aceite:** em D01, recuperar a mensalidade correta com evidência; em D02, manter o total ausente; em D03, encaminhar preços conflitantes para revisão. Comprovar o limite de uma rodada e o registro das chamadas. Se falhar, parar e revisar o desenho com Igor.
+
+- [ ] Primeiro escrever `evals/dev/`, `evals/manifesto.json` e dois exemplos separados em `evals/exemplos/`. Preparar H em pacote separado sob guarda de Igor. Revisar origem, gabaritos, cobertura e hashes com Igor antes de rodar o extrator. Guardar no repositório só o compromisso de integridade de H até a abertura.
+- [ ] Criar `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore`, `scripts/verify.sh` e `.github/workflows/ci.yml`. Em `tests/test_risco.py`, simular troca de parcela por total, argumento inválido e conflito persistente. Rodar `uv run pytest tests/test_risco.py` antes e depois da implementação.
+- [ ] Em `extrator/risco.py`, implementar `provar(texto: str) -> dict` com preço, trecho, pendências e eventos. Rodar primeiro a extração natural de D01–D03. Se não houver erro espontâneo, injetar troca de valores em teste separado para exercitar a ferramenta real, sem contar isso como ganho do prompt.
+- [ ] **Igor:** rodar `uv run python -m extrator.risco` com chave local; conferir os três casos e distinguir falha injetada de resposta natural. A prova testa viabilidade, não mede superioridade.
+
+### 02 — Extração completa
+
+**Aceite:** cumprir os critérios funcionais da especificação; impedir que uma pendência invalide dados independentes ou que uma falha apareça como sucesso.
+
+- [ ] Em `tests/test_extracao.py`, cobrir PDF textual, página sem texto, CNPJ inválido, datas invertidas, negação de multa, trecho inexistente, recusa e estouro da rodada. Rodar `uv run pytest tests/test_extracao.py`.
+- [ ] Em `extrator/documento.py`, `schema.py`, `validacao.py` e `pipeline.py` dentro de `extrator/`, generalizar a prova em `extrair(entrada: str | bytes, tecnica: str) -> Execucao`. `Execucao` contém primeira resposta, ficha final ou erro e eventos sem conteúdo sensível. Reutilizar a correção da prova.
+- [ ] **Igor:** executar `uv run python -m extrator.pipeline D01` e `uv run python -m extrator.pipeline D03`; localizar a evidência de preço e conferir a pendência do conflito.
+
+### 03 — Comparação em D
+
+**Aceite:** matriz de 12 contratos × 3 técnicas × 2 repetições = 72 execuções completas, com duas medições por execução. Falhas permanecem visíveis. Bloquear seleção se nenhuma variante passar.
+
+- [ ] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
+- [ ] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
+- [ ] **Igor:** conferir `evals/resultados/dev.json` gerado por `uv run python -m evals.rodar dev`; recalcular um campo e a soma dos custos. Documentar vencedor pela regra da especificação, sem abrir H.
+
+### 04 — Demo e revisão humana
+
+**Aceite:** demo interativa sem chave nem upload público; modo local aceita PDF e texto. Revisão revalidada sem alterar a gravação nem a nota.
+
+- [ ] Aprovar com Igor o esboço da tela. Em `tests/test_demo.py`, bloquear chamadas externas no modo público, testar alteração sem evidência e restauração do exemplo. Rodar `uv run pytest tests/test_demo.py`.
+- [ ] Criar `app.py` e `demo/exemplos/` com execuções reais de D identificadas. Mostrar texto, evidência, campos, motivos de revisão e exportação do JSON.
+- [ ] **Igor:** abrir `uv run streamlit run app.py` sem chave, revisar D03 e baixar o JSON. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
+
+### 05 — Avaliação reservada e publicação
+
+**Aceite:** o candidato escolhido em D passa em todos os limites de H. README em PT-BR e inglês reproduz as métricas a partir dos artefatos reais. Se reprovar, registrar a decisão de não lançar.
+
+- [ ] Em `tests/test_lancamento.py`, verificar reprovação por erro crítico, execução faltante, hash divergente e resultado abaixo do limite em uma repetição. Implementar a decisão em `evals/lancamento.py`; rodar `uv run pytest tests/test_lancamento.py`.
+- [ ] Registrar commit, dependências, preços, prompts, avaliador e candidato. Igor libera H. Conferir hashes e rodar uma campanha `uv run python -m evals.rodar final` com 8 × 3 × 2 = 48 execuções. Arquivar `evals/resultados/final.json` e limitações em `evals/README.md`.
+- [ ] **Igor:** verificar uma linha do relatório contra `README.md` e `README.en.md`, testar clone limpo e demo sem chave. Após aprovação, CI e merge, Igor publica no Community Cloud e confere o endereço público.
