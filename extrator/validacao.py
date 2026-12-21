@@ -132,8 +132,10 @@ def _aplicavel(tipo, evidencia, bloco, inicio):
     for parte in re.split(rf'\b(?:mas|porém|contudo|{outros})\b', contexto):
         if re.search(negativa + r'[^.;!?]{0,65}' + alvo, parte):
             return False
+        if re.search(alvo + r'\s+(?:(?:é|será|foi)\s+)?indevid[ao]\b', parte):
+            return False
         if re.search(alvo + r'[^.;!?]{0,40}(?:não\s+(?:se\s+)?(?:aplic|incid|será|é|ocorr|haver|exig)'
-                     r'|dispensad|inaplicável|indevid[ao]\b)', parte):
+                     r'|dispensad|inaplicável)', parte):
             return False
     return True
 

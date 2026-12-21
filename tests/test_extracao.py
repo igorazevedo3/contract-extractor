@@ -265,6 +265,7 @@ def test_quantidade_por_extenso(api, quantidade, total, esperado):
     ('A rescisão poderá ocorrer sem multa nem aviso prévio.', ['multa', 'rescisao_com_aviso']),
     ('A rescisão dispensa aviso prévio e multa.', ['multa', 'rescisao_com_aviso']),
     ('A multa é indevida.', ['multa']),
+    ('Multa indevida.', ['multa']),
 ])
 def test_negacao_coordenada_ou_indevida(api, frase, alvos):
     a = proposta('D08')
@@ -273,6 +274,16 @@ def test_negacao_coordenada_ou_indevida(api, frase, alvos):
     api[0].extend([resposta(a), busca(*alvos), resposta(a)])
     r = executar(texto('D08') + '\n\n' + frase)
     assert r['erro'] is None and r['final']['alertas'] == []
+
+
+def test_multa_por_cobranca_indevida(api):
+    frase = 'Multa de 10% por cobrança indevida.'
+    a = proposta('D08')
+    a['multa'] = [frase]
+    api[0].append(resposta(a))
+    f = executar(texto('D08') + '\n\n' + frase)['final']
+    alerta, = f['alertas']
+    assert alerta['tipo'] == 'multa' and alerta['evidencias'][0]['trecho'] == frase
 
 
 @pytest.mark.parametrize('citacao', ['Multa não incidirá.', 'Multa', 'Multa não'])
