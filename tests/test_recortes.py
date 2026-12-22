@@ -48,6 +48,29 @@ def test_prazo_curto_precisa_de_contexto():
     assert campo(texto, 'pagamento', 'dias').valor is None
 
 
+@pytest.mark.parametrize('texto', [
+    'Proposta de pagamento em 10 dias, ainda não aceita.',
+    'Pagamento em 10 dias, sem aprovação das partes.',
+    'Não foi acordado o pagamento em 10 dias.',
+    'O vencimento em 10 dias não se aplica.',
+    'Pagamento em 10 dias, mas o prazo foi rejeitado.',
+    'Foi sugerido o pagamento em 10 dias.',
+])
+def test_prazo_sem_acordo_mesmo_com_citacao_curta(texto):
+    assert campo(texto, 'pagamento', 'em 10 dias').valor is None
+    assert campo(texto, 'pagamento', texto).valor is None
+
+
+@pytest.mark.parametrize('texto', [
+    'Proposta de pagamento em 10 dias, ainda não aceita, mas o saldo vence em 5 dias.',
+    'Pagamento em 5 dias, mas o frete ainda não foi aprovado.',
+    'A proposta de pagamento em 5 dias, aceita por ambas as partes.',
+    'Não houve acordo sobre extras, a fatura vence em 5 dias.',
+])
+def test_acordo_local(texto):
+    assert campo(texto, 'pagamento', texto).valor == 'em 5 dias'
+
+
 def test_data_final_com_contexto_de_vigencia():
     texto = 'Vigência com término em 04/06/2030.'
     assert campo(texto, 'inicio', '2030-06-04', texto).valor is None
@@ -57,6 +80,21 @@ def test_data_final_com_contexto_de_vigencia():
 @pytest.mark.parametrize('nome', ['O CONTRATADO', 'Administração', 'prestadora', 'A Contratante'])
 def test_sem_nome(nome):
     assert campo(nome + ' deve notificar.', 'contratante', nome).valor is None
+
+
+@pytest.mark.parametrize('nome', [
+    'A parte contratante', 'PARTE CONTRATADA', 'A empresa prestadora de serviços',
+    'O tomador de serviços', 'Administração Pública Contratante',
+])
+def test_papel_composto_sem_nome(nome):
+    assert campo(nome + ' deverá notificar.', 'contratante', nome).valor is None
+
+
+@pytest.mark.parametrize('nome', ['Cliente Azul Ltda.', 'Prestadora Norte S.A.', 'Parte Contratante Ltda.'])
+def test_nome_empresarial_com_prefixo_de_papel(nome):
+    texto = 'Contratada: ' + nome
+    assert campo(texto, 'contratada', nome).valor == nome
+    assert campo(texto, 'contratada', texto).valor == nome
 
 
 def test_partes_e_identificadores():

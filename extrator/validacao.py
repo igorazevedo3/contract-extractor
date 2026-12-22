@@ -81,9 +81,15 @@ def _recortar(chave, valor):
     if not isinstance(valor, str):
         return valor
     if chave in ('contratante', 'contratada'):
-        prefixo = rf'^(?:[oa]\s+)?(?:{PAPEL})(?:\s*[:–—-]\s*|\s+)'
+        entidade = r'parte|empresa|administração(?:\s+pública)?'
+        papel = rf'(?:(?:{entidade})\s+)?(?:{PAPEL})(?:\s+de\s+serviços)?'
+        # Um papel sem artigo nem separador pode iniciar a razão social.
+        prefixo = rf'^(?:(?:[oa]\s+)?{papel}\s*[:–—-]\s*|[oa]\s+{papel}\s+)'
+        generico = rf'(?:[oa]\s+)?(?:{papel}|{entidade})[.:]?'
+        if re.fullmatch(generico, valor.strip(), re.I):
+            return None
         valor = re.sub(prefixo, '', valor.strip(), flags=re.I)
-        if re.fullmatch(rf'(?:[oa]\s+)?(?:{PAPEL}|administração(?: pública)?|empresa|parte)[.:]?', valor, re.I):
+        if re.fullmatch(generico, valor, re.I):
             return None
     if chave == 'objeto':
         valor = re.split(r'[.;](?:\s|$)|\s+em formato\s+', valor, 1, flags=re.I)[0]
@@ -91,6 +97,23 @@ def _recortar(chave, valor):
                       r'|(?:a\s+)?realizar\s+')
         valor = re.sub(rf'^(?:{introducao})?(?:[oa]\s+)?', '', valor.strip(), flags=re.I)
     return valor
+
+
+def _sem_acordo(texto, inicio, fim):
+    # A vírgula encerra o valor, mas pode introduzir uma ressalva sobre ele.
+    antes = re.split(r'[.;,!?]|\b(?:mas|porém|contudo|e)\b', texto[:inicio], flags=re.I)[-1]
+    depois = re.split(r'[.;!?]', texto[fim:], 1)[0]
+    ressalva = re.sub(r'^\s*,?\s*(?:(?:mas|porém|contudo)\s+)?'
+                      r'(?:(?:o prazo|a proposta|a condição)\s+)?', '', depois, flags=re.I)
+    negativa = r'não|sem (?:aceite|aprovação|acordo)|pendente|sujeit[ao] a|rejeitad[ao]|recusad[ao]'
+    if re.match(rf'(?:(?:ainda|foi|está|será)\s+)*(?:{negativa})\b', ressalva, re.I):
+        return True
+    if re.search(r'\b(?:não|sem|rejeitou|recusou|descartou)\b', antes, re.I):
+        return True
+    proposta = re.search(r'\b(?:propost[ao]|sugestão|sugerid[ao]|propõe|sugere)\b', antes, re.I)
+    aceite = r'\b(?:aceit[ao]|aprovad[ao]|acordad[ao]|pactuad[ao])\b'
+    return bool(proposta and not (re.search(aceite, antes, re.I)
+                                  or re.match(rf'(?:foi\s+)?{aceite}', ressalva, re.I)))
 
 
 def _pagamento(valor, locais):
@@ -105,16 +128,16 @@ def _pagamento(valor, locais):
     opcoes = {}
     for e, bloco, inicio in locais:
         for m in padrao.finditer(bloco.trecho):
-            trecho = re.split(r'\s+(?:mas|porém|e [oa]s?)\b', m[1], 1, flags=re.I)[0].strip()
+            trecho = re.split(r'\s+(?:mas|porém|e [oa]s?|(?:ainda\s+)?não)\b', m[1], 1, flags=re.I)[0].strip()
             indefinido = r'\b(?:parcelas?|orçamento|valor|definir|combinar|negociar|(?:definid|negociad|combinad)[ao]s?)\b'
             if re.search(indefinido, trecho, re.I):
                 continue
             if re.match(r'em\s+', trecho, re.I) and not re.search(
                     r'\d|\b(?:até|dias?|horas?|semanas?|mês|meses|anos?|prazo)\b', trecho, re.I):
                 continue
-            if re.search(r'\bnão\s+(?:será\s+)?$', bloco.trecho[:m.start()], re.I):
-                continue
             fim = m.start(1) + len(trecho)
+            if _sem_acordo(bloco.trecho, m.start(), fim):
+                continue
             for v in literal.finditer(bloco.trecho):
                 # Condição completa na proposta e na citação, admitindo preposição omitida.
                 limite = m.start(1) + len(trecho.split()[0]) + 1
