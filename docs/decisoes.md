@@ -71,3 +71,16 @@ Custos baseados nos tokens da API e nas tarifas da stack. A tabela mostra a últ
 **Falhas no avaliador corrigidas antes da campanha:** uma recusa podia deixar outra técnica ser selecionada; datas toleravam espaços extras; o diagnóstico classificava prefixos incompatíveis como rótulo. Os testes agora cobrem esses casos.
 
 **Decisão de lançamento:** [nenhum candidato em D](../evals/README.md). Os alertas passaram depois das verificações, mas todas as técnicas preencheram pagamento onde o documento adiava a definição. O próximo ajuste recomendado é distinguir termos acordados de condições futuras e recortar o valor literal separadamente da evidência. Preservar a campanha como referência, sem alterar as notas nem abrir H.
+
+## Onda 03B — campanha pausada · 22/12/2026
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Separar condição temporal e evidência ampla | Flexibilizar o avaliador | Preservar a comparação com a Onda 03 e distinguir o vencimento de uma negociação futura. |
+| Conferir a ressalva e o sujeito da negativa | Descartar o prazo sempre que houver “não” | A revisão encontrou tanto propostas sem aceite quanto prazos válidos que não admitem prorrogação. |
+| Conferir o papel e preservar o contexto da razão social | Tratar “a parte contratante” como nome | Rótulos compostos podem ser genéricos, enquanto “Cliente” pode fazer parte da razão social. |
+| Usar arquivo separado e somar o gasto anterior | Reiniciar o orçamento ou sobrescrever a linha de base | Igor aprovou a opção A da PR #4, com pausa acumulada em US$ 1,00 ou telemetria incompleta. |
+
+**Ocorrência:** no código `1049508`, a extração inicial de D06, CoT, repetição 1, retornou. A chamada seguinte, que solicitava a ferramenta, falhou após 19.956,69 ms sem informar tokens ou custo. O SDK registrou erro genérico; a causa e a eventual cobrança são desconhecidas. A pausa ocorreu após 11 execuções completas e uma falha, com 60 combinações por iniciar. O registro parcial foi preservado em [dev-03b.json](../evals/resultados/dev-03b.json).
+
+**Conciliação:** 18 chamadas com custo conhecido somam US$ 0,04677675 na 03B, incluindo US$ 0,00344550 da extração de D06 interrompida na etapa seguinte. Com US$ 0,28385805 da campanha original, o subtotal é US$ 0,33063480. O custo total permanece desconhecido. O resumo offline (`uv run --offline --no-sync python -m evals.rodar resumo-03b`) informa `gasto_usd: null`. A falha continua na matriz e bloqueia a seleção mesmo se o custo for conciliado. A decisão de continuidade fica na PR #4.

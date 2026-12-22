@@ -98,7 +98,9 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 | AC05 | Repetir em D a mesma matriz e ordem de 72 combinações, após validar a pausa e a retomada. | Parear caso, técnica, repetição e etapa. Pausar antes da próxima execução se faltar telemetria ou o gasto atingir o limite autorizado. |
 | AC06 | Mostrar ganhos e regressões por campo, erros críticos, alertas, custo, latência e carga de revisão. | Recalcular offline, destacar D10–D12 e aplicar a mesma seleção por repetição. Sem aprovação, documentar os motivos e manter o lançamento bloqueado. |
 
-**Orçamento proposto para aprovação na PR:** manter a pausa de US$ 1,00 no acumulado das campanhas 03 e 03B. A primeira custou US$ 0,28385805. Restam US$ 0,71614195 até a pausa, verificada após cada execução. Exibir separadamente o custo da nova campanha. O limite de seleção de US$ 0,05 por contrato continua independente.
+**Orçamento aprovado (opção A):** pausa de US$ 1,00 no acumulado das campanhas 03 e 03B. A primeira custou US$ 0,28385805. A margem inicial para a 03B era US$ 0,71614195. A pausa é verificada após cada execução. Exibir separadamente o custo da nova campanha. O limite de seleção de US$ 0,05 por contrato continua independente.
+
+**Pausa na execução 12/72:** D06, CoT, repetição 1. Telemetria de busca incompleta. [Registro da ocorrência](decisoes.md) e [decisão pendente na PR #4](https://github.com/igorazevedo3/contract-extractor/pull/4). AC05 e AC06 permanecem abertos.
 
 **Sequência:** testes de regressão → ajustes comuns → verificação de isolamento e orçamento → campanha autorizada → relatório pareado. A melhoria observada em D orienta o desenvolvimento; a avaliação de generalização continua reservada para H na Onda 05.
 
