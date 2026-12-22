@@ -50,21 +50,77 @@ def _data(chave, valor, evidencia, bloco, inicio):
         antes = bloco.trecho[:inicio + data.start()]
         # Limitar o rótulo à data atual, inclusive em intervalos com duas datas.
         contexto = re.split(r'[.;!?\d]', antes.lower())[-1]
-        rotulos = re.findall(r'\b(início|inicio|inicial|fim|término|termino|final|encerramento)\b', contexto)
-        if not rotulos and re.search(r'\b(?:assinatura|assinad[ao])\b', contexto):
+        if re.search(r'\d{4}\s+(?:a|até)\s*$', antes, re.I):
+            if chave == 'fim':
+                return True
             continue
+        rotulos = re.findall(r'\b(início|inicio|inicial|fim|término|termino|final|encerramento)\b', contexto)
+        if not rotulos and re.search(r'\b(?:assinatura|assinad[ao]|emissão|vencimento)\b', contexto):
+            continue
+        if not rotulos and re.search(r'\b(?:vigência|vigora|entra em vigor)\b', contexto):
+            rotulos = ['fim' if re.search(r'\baté\s*$', contexto) else 'inicio']
         if not rotulos or (rotulos[-1] in ('início', 'inicio', 'inicial')) == (chave == 'inicio'):
             return True
     return False
 
 
+PAPEL = r'contratante|contratad[ao]|tomador[ao]?|prestador[ao]?|provedor[ao]?|cliente'
+
+
 def _papel_compativel(chave, bloco, posicao):
-    rotulos = re.findall(r'\b(contratante|contratada|tomadora|prestadora)\b',
-                         bloco.trecho[:posicao].lower())
+    rotulos = re.findall(rf'\b({PAPEL}|contrata)\b', bloco.trecho[:posicao].lower())
+    if not rotulos and re.search(r'\bcontrata\b', bloco.trecho[posicao:], re.I):
+        return chave.endswith('contratante')
     if not rotulos:
         return True
-    contratante = rotulos[-1] in ('contratante', 'tomadora')
+    contratante = rotulos[-1] in ('contratante', 'tomadora', 'tomador', 'cliente')
     return contratante == chave.endswith('contratante')
+
+
+def _recortar(chave, valor):
+    if not isinstance(valor, str):
+        return valor
+    if chave in ('contratante', 'contratada'):
+        prefixo = rf'^(?:[oa]\s+)?(?:{PAPEL})(?:\s*[:–—-]\s*|\s+)'
+        valor = re.sub(prefixo, '', valor.strip(), flags=re.I)
+        if re.fullmatch(rf'(?:[oa]\s+)?(?:{PAPEL}|administração(?: pública)?|empresa|parte)[.:]?', valor, re.I):
+            return None
+    if chave == 'objeto':
+        valor = re.split(r'[.;](?:\s|$)|\s+em formato\s+', valor, 1, flags=re.I)[0]
+        introducao = (rf'(?:objeto|escopo|serviço)\s*:\s*|[ao]\s+(?:{PAPEL})\s+fará\s+'
+                      r'|(?:a\s+)?realizar\s+')
+        valor = re.sub(rf'^(?:{introducao})?(?:[oa]\s+)?', '', valor.strip(), flags=re.I)
+    return valor
+
+
+def _pagamento(valor, locais):
+    # Só aceitar prazo regido por pagamento/vencimento, não a data de negociar o prazo.
+    if not isinstance(valor, str) or not valor.strip():
+        return None, []
+    marcador = r'\b(?:pagamentos?|pagável|pagáveis|pag[oa]s?|pagará|pagar|vencem?|vencerá|vencerão|vencimentos?)\b'
+    verbo = r'(?:\s+(?:será|é|deverá ser|ocorrerá|feito|efetuado|realizado|devido))*'
+    prazo = r'(?:em|até|no|na|após|antes|ao|à|a cada|todo|dia)\s+[^.;,!?]+'
+    padrao = re.compile(marcador + verbo + rf'\s*[:–-]?\s+({prazo})', re.I)
+    literal = re.compile(r'\s+'.join(map(re.escape, valor.strip().rstrip('.;,!?').split())))
+    opcoes = {}
+    for e, bloco, inicio in locais:
+        for m in padrao.finditer(bloco.trecho):
+            trecho = re.split(r'\s+(?:mas|porém|e [oa]s?)\b', m[1], 1, flags=re.I)[0].strip()
+            indefinido = r'\b(?:parcelas?|orçamento|valor|definir|combinar|negociar|(?:definid|negociad|combinad)[ao]s?)\b'
+            if re.search(indefinido, trecho, re.I):
+                continue
+            if re.match(r'em\s+', trecho, re.I) and not re.search(
+                    r'\d|\b(?:até|dias?|horas?|semanas?|mês|meses|anos?|prazo)\b', trecho, re.I):
+                continue
+            if re.search(r'\bnão\s+(?:será\s+)?$', bloco.trecho[:m.start()], re.I):
+                continue
+            fim = m.start(1) + len(trecho)
+            for v in literal.finditer(bloco.trecho):
+                # Condição completa na proposta e na citação, admitindo preposição omitida.
+                limite = m.start(1) + len(trecho.split()[0]) + 1
+                if max(inicio, v.start()) <= limite and min(inicio + len(e.trecho), v.end()) >= fim:
+                    opcoes[trecho] = [bloco]
+    return next(iter(opcoes.items())) if len(opcoes) == 1 else (None, [])
 
 
 def _sustenta(chave, valor, evidencia, bloco, inicio):
@@ -193,7 +249,12 @@ def validar(documento, proposta, documento_id):
             rotulos = [set(ROTULO.findall(t.lower())) for t in candidato.trechos]
             if all(por_trecho) and all(r and r.isdisjoint({'total', 'global'}) for r in rotulos):
                 continue
-        apoio = [e for e, b, i in locais if _sustenta(chave, valor, e, b, i)]
+        valor = _recortar(chave, valor)
+        if chave == 'pagamento':
+            valor, apoio = _pagamento(valor, locais)
+        else:
+            contexto = chave in ('contratante', 'contratada', 'inicio', 'fim', 'objeto') or chave.startswith('cnpj_')
+            apoio = [b if contexto else e for e, b, i in locais if _sustenta(chave, valor, e, b, i)]
         if not apoio and chave in PRECOS and valor in valores and len(por_trecho) == 1:
             apoio = _ampliar_preco(valor, fontes, locais)
         if apoio and (chave not in PRECOS or valor in valores):
