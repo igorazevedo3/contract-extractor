@@ -71,6 +71,8 @@ def test_prazo_sem_acordo_mesmo_com_citacao_curta(texto):
     'Pagamento em 5 dias, mas o frete ainda não foi aprovado.',
     'Pagamento em 5 dias, mas o frete não obteve aprovação.',
     'Pagamento em 5 dias, não se admitindo prorrogação.',
+    'Pagamento em 5 dias, mas o prazo não admite prorrogação.',
+    'Pagamento em 5 dias, mas o prazo não admite alteração.',
     'Pagamento em 5 dias, não haverá desconto por antecipação.',
     'A proposta de pagamento em 5 dias, aceita por ambas as partes.',
     'Não houve acordo sobre extras, a fatura vence em 5 dias.',

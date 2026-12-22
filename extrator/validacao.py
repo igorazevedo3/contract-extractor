@@ -111,7 +111,8 @@ def _sem_acordo(texto, inicio, fim):
     contexto = re.split(r',|\b(?:mas|porém|contudo|e)\b', ressalva, 1, flags=re.I)[0]
     # Com sujeito explícito, não confirmar o prazo diante de uma negativa ambígua.
     if sujeito and re.search(r'\bnão\b', contexto, re.I):
-        return True
+        if not re.fullmatch(r'não admite (?:prorrogação|alteração)', contexto.strip(), re.I):
+            return True
     if re.match(r'(?:ainda\s+)?não\b', contexto, re.I) and re.search(
             rf'{aceite}|\b(?:aceite|aprovação|acordo|se aplica)\b', contexto, re.I):
         return True
