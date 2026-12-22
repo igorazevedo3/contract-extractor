@@ -31,7 +31,7 @@ class Falha(Exception):
     """Somente mensagens locais, seguras para exibição."""
 
 
-def _chamar(cliente, eventos, etapa, entrada, **opcoes):
+def _chamar(cliente, eventos, etapa, entrada, instrucoes=INSTRUCOES, **opcoes):
     evento = {'etapa': etapa, 'modelo': MODELO, 'entrada': None, 'cache': None,
               'saida': None, 'custo_usd': None}
     eventos.append(evento)
@@ -39,7 +39,7 @@ def _chamar(cliente, eventos, etapa, entrada, **opcoes):
     try:
         resposta = cliente.responses.parse(
             model=MODELO, reasoning={'effort': 'none'}, store=False,
-            instructions=INSTRUCOES, input=entrada, **opcoes,
+            instructions=instrucoes, input=entrada, **opcoes,
         )
     finally:
         evento['latencia_ms'] = round((perf_counter() - inicio) * 1000, 2)
@@ -60,29 +60,38 @@ def _chamar(cliente, eventos, etapa, entrada, **opcoes):
     return resposta.output_parsed
 
 
-def _corrigir(cliente, eventos, texto, proposta, divergencias):
-    campo = 'ambos' if len(divergencias) == 2 else divergencias[0]
-    pedido = f'Busque evidências (campo: {campo}) e corrija {divergencias} na proposta: '
+def rodada(cliente, eventos, proposta, divergencias, pedido, ferramenta, argumentos,
+           buscar, instrucoes=INSTRUCOES):
     entrada = [{'role': 'user', 'content': pedido + proposta.model_dump_json()}]
-    itens = _chamar(cliente, eventos, 'busca', entrada, tools=[FERRAMENTA],
+    itens = _chamar(cliente, eventos, 'busca', entrada, instrucoes, tools=[ferramenta],
                     tool_choice='required', parallel_tool_calls=False)
     chamadas = [i for i in itens if i.type == 'function_call']
-    if len(chamadas) != 1 or chamadas[0].name != FERRAMENTA['name']:
+    if len(chamadas) != 1 or chamadas[0].name != ferramenta['name']:
         raise Falha('Esperada uma chamada de buscar_evidencias.')
     chamada = chamadas[0]
     try:
-        busca = Busca.model_validate_json(chamada.arguments)
+        busca = argumentos.model_validate_json(chamada.arguments)
     except ValidationError:
         raise Falha('Argumentos inválidos para buscar_evidencias.') from None
-    if busca.campo not in (campo, 'ambos'):
-        raise Falha('Argumento não cobre os campos divergentes.')
-    evidencias = buscar_evidencias(texto, busca.campo)
+    evidencias = buscar(busca)
     eventos[-1]['ferramenta'] = 'buscar_evidencias'
     entrada.extend(itens)
     entrada.append({'type': 'function_call_output', 'call_id': chamada.call_id,
                     'output': json.dumps(evidencias, ensure_ascii=False)})
-    correcao = _chamar(cliente, eventos, 'correcao', entrada, text_format=Proposta)
+    correcao = _chamar(cliente, eventos, 'correcao', entrada, instrucoes, text_format=type(proposta))
     return proposta.model_copy(update={k: getattr(correcao, k) for k in divergencias})
+
+
+def _corrigir(cliente, eventos, texto, proposta, divergencias):
+    campo = 'ambos' if len(divergencias) == 2 else divergencias[0]
+    pedido = f'Busque evidências (campo: {campo}) e corrija {divergencias} na proposta: '
+
+    def buscar(busca):
+        if busca.campo not in (campo, 'ambos'):
+            raise Falha('Argumento não cobre os campos divergentes.')
+        return buscar_evidencias(texto, busca.campo)
+
+    return rodada(cliente, eventos, proposta, divergencias, pedido, FERRAMENTA, Busca, buscar)
 
 
 def provar(texto: str) -> dict:
