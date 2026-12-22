@@ -59,6 +59,10 @@ def test_prazo_curto_precisa_de_contexto():
     'Não foi acordado o pagamento em 10 dias.',
     'O vencimento em 10 dias não se aplica.',
     'Pagamento em 10 dias, mas o prazo foi rejeitado.',
+    'Pagamento em 10 dias, mas a proposta não admite alteração.',
+    'Pagamento em 10 dias, mas a proposta não admite alteração e ainda não foi aceita.',
+    'Pagamento em 10 dias, mas o prazo não admite prorrogação e não foi aceito.',
+    'Pagamento em 10 dias, mas o vencimento não admite alteração e não foi aprovado.',
     'Foi sugerido o pagamento em 10 dias.',
 ])
 def test_prazo_sem_acordo_mesmo_com_citacao_curta(texto):
@@ -73,6 +77,7 @@ def test_prazo_sem_acordo_mesmo_com_citacao_curta(texto):
     'Pagamento em 5 dias, não se admitindo prorrogação.',
     'Pagamento em 5 dias, mas o prazo não admite prorrogação.',
     'Pagamento em 5 dias, mas o prazo não admite alteração.',
+    'Pagamento em 5 dias, mas o vencimento não admite alteração.',
     'Pagamento em 5 dias, não haverá desconto por antecipação.',
     'A proposta de pagamento em 5 dias, aceita por ambas as partes.',
     'Não houve acordo sobre extras, a fatura vence em 5 dias.',
