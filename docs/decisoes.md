@@ -58,3 +58,16 @@ Em D03, o código detectou R$ 1.480 no parágrafo 2 e R$ 1.840 no 4. Após uma r
 | D09 | PDF completo, parcela R$ 900, total R$ 7.200 na página 1, bloco 9; três tipos de alerta | 1 | 0,00264450 |
 
 Custos baseados nos tokens da API e nas tarifas da stack. A tabela mostra a última execução de desenvolvimento, sem as tentativas anteriores. O estado `completo` significa que as checagens locais não encontraram pendências. A precisão por campo será medida na Onda 03.
+
+## Onda 03 — comparação em D · 22/12/2026
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Manter valores estritos com diagnóstico de rótulo/pontuação | Aceitar uma redação aproximada | Igor quis identificar diferenças superficiais sem mudar a nota. |
+| Permitir contexto adicional na citação localizada | Exigir limites idênticos aos do gabarito | Uma frase inteira pode sustentar um valor mais curto. |
+| Usar os exemplos verificados em memória | Reler os arquivos a cada chamada | Evitar que um arquivo alterado no meio da campanha mude o prompt. |
+| Persistir a execução antes do envio e depois da resposta | Reiniciar o lote após interrupção | Evitar duplicação de gasto. Igor autorizou pausa ao atingir US$ 1,00, conferido após cada execução. |
+
+**Falhas no avaliador corrigidas antes da campanha:** uma recusa podia deixar outra técnica ser selecionada; datas toleravam espaços extras; o diagnóstico classificava prefixos incompatíveis como rótulo. Os testes agora cobrem esses casos.
+
+**Decisão de lançamento:** [nenhum candidato em D](../evals/README.md). Os alertas passaram depois das verificações, mas todas as técnicas preencheram pagamento onde o documento adiava a definição. O próximo ajuste recomendado é distinguir termos acordados de condições futuras e recortar o valor literal separadamente da evidência. Preservar a campanha como referência, sem alterar as notas nem abrir H.

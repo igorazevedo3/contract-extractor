@@ -66,6 +66,8 @@ class Ficha(Modelo):
 
 
 class Execucao(Modelo):
+    primeira_ms: float | None = None
+    final_ms: float | None = None
     primeira: Proposta | None = None
     final: Ficha | None = None
     erro: str | None = None

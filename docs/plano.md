@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
-| 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Backlog |
+| 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
 
@@ -61,9 +61,26 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Aceite:** matriz de 12 contratos × 3 técnicas × 2 repetições = 72 execuções completas, com duas medições por execução. Falhas permanecem visíveis. Bloquear seleção se nenhuma variante passar.
 
-- [ ] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
-- [ ] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
-- [ ] **Igor:** conferir `evals/resultados/dev.json` gerado por `uv run python -m evals.rodar dev`; recalcular um campo e a soma dos custos. Documentar vencedor pela regra da especificação, sem abrir H.
+| ID | Critério verificável antes da implementação | Prova esperada |
+|---|---|---|
+| AC01 | Usar D01–D12 e verificar o manifesto antes da primeira chamada. D09 entra só como PDF. Dois exemplos exclusivos do few-shot. | Testes de integridade, ordem reproduzível com semente registrada e 72 combinações únicas de caso, técnica e repetição. H fica fechado. |
+| AC02 | Comparar zero-shot, few-shot e CoT com o mesmo modelo, esforço, formato de resposta, entrada e política de correção. | Inspecionar requisições simuladas. Só a instrução de extração e os exemplos variam. Registrar as versões dos prompts. |
+| AC03 | Pontuar a proposta inicial e a ficha automática final, antes da revisão humana. Preservar omissões, conflitos e erros. | Testar preço trocado, total inventado, citação errada e ausência correta. Contar acertos recuperados, regressões e pendências. |
+| AC04 | Calcular acerto e precisão por campo, precisão e cobertura dos alertas, com contagens por técnica e repetição. | Parear alertas por caso e categoria. Exibir também o recorte D10–D12, que mede cláusulas isoladas. Denominador vazio é não aplicável. |
+| AC05 | Somar tokens e custos de todas as chamadas, incluindo correção e cache. Medir tempo desde a entrada até cada ponto, mediana e p95. | Recalcular um caso com ferramenta. Sem correção, a primeira chamada entra uma vez no custo final. Marcar qualquer execução ou telemetria faltante. |
+| AC06 | Publicar `evals/resultados/dev.json` auditável e aplicar os [limites da especificação](especificacao.md#lançamento-todos-os-critérios-precisam-passar) por repetição. | Só concorrem variantes aprovadas nas duas repetições. Menor custo médio, depois mediana de latência e ordem fixa. Se nenhuma passar, registrar os motivos e encerrar sem candidato. |
+
+**Regra de pontuação aprovada por Igor:** comparar o valor textual com o gabarito após normalizar apenas caixa e espaços. Manter datas e centavos exatos. A evidência precisa ser localizável no original e conter o trecho aceito do respectivo campo ou alerta, permitindo contexto adicional na citação. Exibir separadamente valor divergente, diferença apenas de rótulo ou pontuação e evidência divergente. Exemplo: em D01, incluir a palavra “Pagamento” na citação é permitido; incluí-la no valor se o gabarito começa em “até” é uma diferença de valor. Manter essa regra fixa durante a campanha.
+
+**Orçamento da campanha em D:** após cada execução, persistir o resultado e o custo acumulado. A partir de US$ 1,00, pausar antes da próxima execução e solicitar decisão na PR. A última execução pode ultrapassar esse valor. A retomada deve considerar o gasto anterior. Se faltar telemetria, pausar sem presumir custo zero.
+
+**Leitura do resultado:** a diferença entre a proposta inicial e a ficha final inclui validação local e eventual rodada de ferramenta. Identificar os casos que acionaram a ferramenta. As 72 execuções representam 12 documentos, não 72 contratos independentes.
+
+**Resultado técnico:** [campanha concluída, sem candidato](../evals/README.md). Lançamento bloqueado. H permanece fechado.
+
+- [x] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
+- [x] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
+- [ ] **Igor:** conferir `evals/resultados/dev.json` via `uv run --offline --no-sync python -m evals.rodar resumo`; recalcular um campo e a soma dos custos e conferir a reprovação das três técnicas.
 
 ### 04 — Demo e revisão humana
 
