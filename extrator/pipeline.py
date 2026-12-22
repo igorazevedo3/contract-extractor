@@ -1,13 +1,15 @@
-"""Extração zero-shot de texto ou PDF textual e CLI local."""
+"""Extração de texto ou PDF textual e CLI local."""
 
 import re
 import sys
 from hashlib import sha256
 from pathlib import Path
+from time import monotonic
 
 from openai import OpenAI, OpenAIError
 
 from .documento import ler
+from .prompts import TECNICAS, instrucao
 from .risco import Falha, _chamar, rodada
 from .schema import Execucao, Modelo, Proposta
 from .validacao import validar
@@ -53,8 +55,9 @@ def _corrigir(cliente, execucao, documento, ficha, alvos):
 
 
 def extrair(entrada: str | bytes, tecnica: str) -> Execucao:
-    if tecnica != 'zero-shot':
-        return Execucao(erro='Técnica não suportada. Use zero-shot.')
+    inicio = monotonic()
+    if tecnica not in TECNICAS:
+        return Execucao(erro='Técnica não suportada.')
     try:
         documento = ler(entrada)
     except ValueError:
@@ -66,8 +69,11 @@ def extrair(entrada: str | bytes, tecnica: str) -> Execucao:
     try:
         with OpenAI(max_retries=0) as cliente:
             texto = '\n\n'.join(p.trecho for p in documento)
-            r.primeira = _chamar(cliente, r.eventos, 'extracao', texto, INSTRUCOES,
-                                 text_format=Proposta)
+            try:
+                r.primeira = _chamar(cliente, r.eventos, 'extracao', texto,
+                                     instrucao(INSTRUCOES, tecnica), text_format=Proposta)
+            finally:
+                r.primeira_ms = (monotonic() - inicio) * 1000
             ficha, alvos = validar(documento, r.primeira, documento_id)
             if alvos:
                 corrigida = _corrigir(cliente, r, documento, ficha, alvos)
@@ -77,10 +83,11 @@ def extrair(entrada: str | bytes, tecnica: str) -> Execucao:
         r.erro = str(erro)
     except OpenAIError:
         r.erro = 'Falha na API OpenAI. Confira OPENAI_API_KEY e acesso.'
-    except ValueError:
+    except (ValueError, TypeError, AttributeError):
         r.erro = 'Resposta inválida do provedor.'
     custos = [e['custo_usd'] for e in r.eventos]
-    r.custo_usd = None if None in custos else sum(custos)
+    r.custo_usd = None if not custos or None in custos else sum(custos)
+    r.final_ms = (monotonic() - inicio) * 1000
     return r
 
 
