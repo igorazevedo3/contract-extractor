@@ -103,11 +103,19 @@ def _sem_acordo(texto, inicio, fim):
     # A vírgula encerra o valor, mas pode introduzir uma ressalva sobre ele.
     antes = re.split(r'[.;,!?]|\b(?:mas|porém|contudo|e)\b', texto[:inicio], flags=re.I)[-1]
     depois = re.split(r'[.;!?]', texto[fim:], 1)[0]
-    ressalva = re.sub(r'^\s*,?\s*(?:(?:mas|porém|contudo)\s+)?'
-                      r'(?:(?:o prazo|a proposta|a condição)\s+)?', '', depois, flags=re.I)
+    ressalva = re.sub(r'^\s*,?\s*(?:(?:mas|porém|contudo)\s+)?', '', depois, flags=re.I)
+    sujeito = re.match(r'(?:o prazo|a proposta|a condição|o vencimento|o pagamento)\s+', ressalva, re.I)
+    if sujeito:
+        ressalva = ressalva[sujeito.end():]
     aceite = r'\b(?:aceit[ao]|aprovad[ao]|acordad[ao]|pactuad[ao])\b'
-    negativa = (rf'não\s+(?:(?:foi|está|será|sendo)\s+)?(?:{aceite}|se aplica|houve (?:aceite|aprovação|acordo))'
-                r'|sem (?:aceite|aprovação|acordo)|pendente|sujeit[ao] a|rejeitad[ao]|recusad[ao]')
+    contexto = re.split(r',|\b(?:mas|porém|contudo|e)\b', ressalva, 1, flags=re.I)[0]
+    # Com sujeito explícito, não confirmar o prazo diante de uma negativa ambígua.
+    if sujeito and re.search(r'\bnão\b', contexto, re.I):
+        return True
+    if re.match(r'(?:ainda\s+)?não\b', contexto, re.I) and re.search(
+            rf'{aceite}|\b(?:aceite|aprovação|acordo|se aplica)\b', contexto, re.I):
+        return True
+    negativa = r'sem (?:aceite|aprovação|acordo)|pendente|sujeit[ao] a|rejeitad[ao]|recusad[ao]'
     if re.match(rf'(?:(?:ainda|foi|está|será)\s+)*(?:{negativa})\b', ressalva, re.I):
         return True
     if re.search(r'\b(?:não|sem|rejeitou|recusou|descartou)\b', antes, re.I):
