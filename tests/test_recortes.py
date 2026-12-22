@@ -51,6 +51,8 @@ def test_prazo_curto_precisa_de_contexto():
 @pytest.mark.parametrize('texto', [
     'Proposta de pagamento em 10 dias, ainda não aceita.',
     'Pagamento em 10 dias, sem aprovação das partes.',
+    'Pagamento em 10 dias, ainda não aprovado pelas partes.',
+    'Pagamento em 10 dias, mas o prazo não foi aceito.',
     'Não foi acordado o pagamento em 10 dias.',
     'O vencimento em 10 dias não se aplica.',
     'Pagamento em 10 dias, mas o prazo foi rejeitado.',
@@ -64,6 +66,8 @@ def test_prazo_sem_acordo_mesmo_com_citacao_curta(texto):
 @pytest.mark.parametrize('texto', [
     'Proposta de pagamento em 10 dias, ainda não aceita, mas o saldo vence em 5 dias.',
     'Pagamento em 5 dias, mas o frete ainda não foi aprovado.',
+    'Pagamento em 5 dias, não se admitindo prorrogação.',
+    'Pagamento em 5 dias, não haverá desconto por antecipação.',
     'A proposta de pagamento em 5 dias, aceita por ambas as partes.',
     'Não houve acordo sobre extras, a fatura vence em 5 dias.',
 ])

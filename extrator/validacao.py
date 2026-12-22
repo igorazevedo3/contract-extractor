@@ -105,13 +105,14 @@ def _sem_acordo(texto, inicio, fim):
     depois = re.split(r'[.;!?]', texto[fim:], 1)[0]
     ressalva = re.sub(r'^\s*,?\s*(?:(?:mas|porém|contudo)\s+)?'
                       r'(?:(?:o prazo|a proposta|a condição)\s+)?', '', depois, flags=re.I)
-    negativa = r'não|sem (?:aceite|aprovação|acordo)|pendente|sujeit[ao] a|rejeitad[ao]|recusad[ao]'
+    aceite = r'\b(?:aceit[ao]|aprovad[ao]|acordad[ao]|pactuad[ao])\b'
+    negativa = (rf'não\s+(?:(?:foi|está|será|sendo)\s+)?(?:{aceite}|se aplica|houve (?:aceite|aprovação|acordo))'
+                r'|sem (?:aceite|aprovação|acordo)|pendente|sujeit[ao] a|rejeitad[ao]|recusad[ao]')
     if re.match(rf'(?:(?:ainda|foi|está|será)\s+)*(?:{negativa})\b', ressalva, re.I):
         return True
     if re.search(r'\b(?:não|sem|rejeitou|recusou|descartou)\b', antes, re.I):
         return True
     proposta = re.search(r'\b(?:propost[ao]|sugestão|sugerid[ao]|propõe|sugere)\b', antes, re.I)
-    aceite = r'\b(?:aceit[ao]|aprovad[ao]|acordad[ao]|pactuad[ao])\b'
     return bool(proposta and not (re.search(aceite, antes, re.I)
                                   or re.match(rf'(?:foi\s+)?{aceite}', ressalva, re.I)))
 
