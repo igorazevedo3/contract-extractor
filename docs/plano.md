@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
-| 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | In progress |
+| 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
 
@@ -76,9 +76,11 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Leitura do resultado:** a diferença entre a proposta inicial e a ficha final inclui validação local e eventual rodada de ferramenta. Identificar os casos que acionaram a ferramenta. As 72 execuções representam 12 documentos, não 72 contratos independentes.
 
-- [ ] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
-- [ ] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
-- [ ] **Igor:** conferir `evals/resultados/dev.json` gerado por `uv run python -m evals.rodar dev`; recalcular um campo e a soma dos custos. Documentar vencedor pela regra da especificação, sem abrir H.
+**Resultado técnico:** [campanha concluída, sem candidato](../evals/README.md). Lançamento bloqueado. H permanece fechado.
+
+- [x] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
+- [x] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
+- [ ] **Igor:** conferir `evals/resultados/dev.json` via `uv run --offline --no-sync python -m evals.rodar resumo`; recalcular um campo e a soma dos custos e conferir a reprovação das três técnicas.
 
 ### 04 — Demo e revisão humana
 

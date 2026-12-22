@@ -1,4 +1,65 @@
-# Revisão do gabarito · Onda 01
+# Avaliação do extrator · desenvolvimento
+
+**Nenhum candidato passou nas duas repetições.** O lançamento está bloqueado e H permanece reservado. A [campanha de 22/12/2026](resultados/dev.json) usou o código `031da7f`: 12 documentos, três técnicas e duas repetições. Foram 72 execuções completas, 128 chamadas e US$ 0,28385805 calculados pelos tokens, abaixo da pausa de US$ 1,00.
+
+## O que mudou com o prompt?
+
+| Técnica | Precisão de alertas inicial → final | Pagamento: acertos / presentes | Custo médio final | Mediana final | p95 final | Fichas para revisão |
+|---|---|---:|---:|---:|---:|---:|
+| Zero-shot | 30/36 → 30/30 | 0/14 | US$ 0,003831 | 3,45 s | 6,18 s | 12/24 |
+| Few-shot | 30/32 → 30/30 | 2/14 | US$ 0,004258 | 2,49 s | 6,24 s | 13/24 |
+| CoT | 30/35 → 30/30 | 0/14 | US$ 0,003739 | 3,23 s | 6,15 s | 12/24 |
+
+Few-shot começou com menos falsos alertas e teve a menor mediana, mas custou mais. CoT teve o menor custo médio. Todas as técnicas encontraram os 30 alertas esperados nas duas repetições somadas. A validação e a correção juntas removeram os falsos positivos. A ferramenta foi acionada em 10, 9 e 9 execuções, respectivamente. Esse desenho não isola o efeito da ferramenta do efeito das regras locais.
+
+### Campos na ficha final
+
+Cada célula mostra **acertos / valores confirmados / valores esperados**. A precisão usa o segundo número como denominador; o acerto nos presentes usa o terceiro. A seleção aplica as metas a cada repetição separadamente, antes de combinar os dados para esta tabela.
+
+| Campo | Zero-shot | Few-shot | CoT |
+|---|---:|---:|---:|
+| Contratante | 17/18/18 | 15/18/18 | 18/20/18 |
+| Contratada | 16/18/18 | 15/18/18 | 18/19/18 |
+| CNPJ contratante | 15/15/16 | 16/16/16 | 16/16/16 |
+| CNPJ contratada | 16/16/18 | 18/18/18 | 18/18/18 |
+| Objeto | 15/17/18 | 15/18/18 | 13/18/18 |
+| Início | 15/16/16 | 11/16/16 | 16/16/16 |
+| Fim | 12/12/12 | 12/12/12 | 12/12/12 |
+| Parcela | 12/12/12 | 11/12/12 | 12/12/12 |
+| Total | 12/12/12 | 12/12/12 | 12/12/12 |
+| Periodicidade | 14/14/14 | 13/14/14 | 14/14/14 |
+| Pagamento | 0/18/14 | 2/14/14 | 0/17/14 |
+
+**Pagamento bloqueou as três técnicas.** Há dois problemas distintos:
+
+- Em D09, zero-shot na primeira repetição confirmou “Pagamento até a segunda-feira seguinte a cada coleta.”. A evidência é válida, mas o gabarito pede “até a segunda-feira seguinte a cada coleta”. O diagnóstico marca rótulo/pontuação sem alterar a nota. Foram 6, 3 e 6 diferenças dessa classe em pagamento para zero-shot, few-shot e CoT.
+- Em D06 e D08, orçamento e cronograma ainda seriam definidos. O extrator aceitou essas frases como condições de pagamento já acordadas. Houve 4, 3 e 4 preenchimentos indevidos, respectivamente. Flexibilizar pontuação não resolveria esse erro crítico.
+
+**Recorte D10–D12:** nas seis observações por técnica, as três variantes acertaram os seis alertas finais. CoT também confirmou termos genéricos como “Administração” e “CONTRATADO” como nomes de partes na segunda repetição. Esses excertos não representam contratos preenchidos. As duas repetições não são documentos independentes.
+
+## Como auditar sem consumir créditos
+
+No Linux, na raiz do projeto, com Python 3.12 e uv:
+
+```bash
+uv sync --frozen
+./scripts/verify.sh
+uv run --offline --no-sync python -m evals.rodar resumo
+```
+
+`resumo` confere os hashes e recalcula as notas a partir das propostas, fichas e eventos salvos. Em `resumo.tecnicas`, veja `primeira`, `final`, `mudancas`, `excertos` e `repeticoes`. Em `execucoes`, cada linha identifica caso, técnica e repetição. Exemplo de soma: D06 zero-shot, repetição 1, gastou US$ 0,00321675 na extração, 0,00088050 na busca e 0,00368250 na correção, total US$ 0,00777975.
+
+### Método
+
+O executor serial usa a semente `20260317`, alterna a ordem das técnicas e fixa exemplos, instruções e hashes em memória antes da execução. O modelo `gpt-5.4-mini-2026-03-17` recebe a mesma entrada, esforço `none` e schema. Few-shot acrescenta E01 e E02; CoT pede conferência por etapas e retorna o mesmo JSON. A instrução de correção é comum. Medimos o efeito da instrução, sem observar raciocínio interno.
+
+O avaliador compara a proposta inicial e a ficha final antes da revisão humana. O valor textual admite diferenças de caixa e espaços. Datas e centavos exigem igualdade. A citação precisa estar no documento e conter um trecho aceito para o campo. Alertas exigem categoria e evidência; citação incorreta gera um falso positivo e um falso negativo. Ausências corretas não aumentam a taxa de acerto. Denominador vazio gera `null`.
+
+Os tempos incluem processamento desde a entrada em `extrair_preparado` até a proposta ou ficha, sem a leitura inicial do arquivo do disco. O p95 usa o posto superior. O custo final soma todos os eventos uma vez e desconta o cache pela tarifa registrada. A [especificação](../docs/especificacao.md) contém os critérios de seleção e desempate.
+
+O comando pago `uv run --env-file .env python -m evals.rodar dev` retoma a campanha local compatível. Com o artefato concluído, não repete chamadas e retorna 1 quando não há candidato. Após cada combinação salva o progresso; gasto acumulado de US$ 1,00, telemetria incompleta ou interrupção com cobrança incerta bloqueiam novas chamadas. A trava local usa `fcntl` em sistema POSIX. Preserve o artefato original.
+
+## Revisão do gabarito · Onda 01
 
 **Gabaritos congelados antes da primeira execução.** O [manifesto](manifesto.json) registra os hashes do material aprovado. Em [dev](dev/), cada documento corresponde ao JSON de mesmo ID. Os valores monetários estão em centavos. `null` significa ausência, exceto se a chave aparecer em `conflitos`.
 
