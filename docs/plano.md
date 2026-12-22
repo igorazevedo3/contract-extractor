@@ -24,7 +24,8 @@
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
-| 04 | `wave/04-demo` | Revisão interativa | 03 | Backlog |
+| 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | In progress |
+| 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
@@ -81,6 +82,25 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 - [x] Em `tests/test_metricas.py`, conferir que 9 acertos entre 10 previstos e 12 esperados dão 90% de precisão e 75% de cobertura; testar categoria correta com trecho errado, custo da segunda chamada e bloqueio de H.
 - [x] Criar `extrator/prompts.py`, `evals/metricas.py` e `evals/rodar.py`. Consumir `Execucao`, comparar com o gabarito e salvar contagens por campo, risco, custo, latência, correções e regressões. Rodar `uv run pytest tests/test_metricas.py`.
 - [ ] **Igor:** conferir `evals/resultados/dev.json` via `uv run --offline --no-sync python -m evals.rodar resumo`; recalcular um campo e a soma dos custos e conferir a reprovação das três técnicas.
+
+### 03B — Melhorias orientadas pelos erros em D
+
+**Objetivo obrigatório:** reduzir erros críticos e recuperar acertos em pagamento, objeto, identificação das partes e vigência. Comparar o extrator revisado com a [linha de base](../evals/README.md) da Onda 03. A entrega é uma comparação auditável, mesmo se o lançamento continuar bloqueado.
+
+**Diagnóstico anterior ao código.** Somando três técnicas e duas repetições, pagamento era esperado em 42 observações. Houve 2 acertos, 15 divergências classificadas como rótulo/pontuação, 21 outras diferenças de valor e 4 omissões. Separadamente, em D06 e D08 houve 11 preenchimentos indevidos em 12 observações. Os documentos deixam orçamento ou cronograma para definição posterior. Em D07, o valor de objeto divergiu nas seis execuções. Em D06, nomes e início tiveram erros de evidência com valor correto. São repetições de poucos documentos; H permanece fechado.
+
+| ID | Critério de aceite antes da implementação | Verificação |
+|---|---|---|
+| AC01 | Distinguir prazo ou vencimento acordado de condição ainda por definir. Separar valor literal do trecho de apoio. | Casos inéditos de vencimento, orçamento futuro e frase mista com condição válida. Não rejeitar só porque o verbo está no futuro. |
+| AC02 | Impedir que rótulos genéricos sejam confirmados como nomes. Melhorar recorte do objeto e contexto de partes, datas e CNPJs. | Testar referências sem nome, nomes com rótulo, escopo com obrigações adjacentes e datas com papéis distintos. |
+| AC03 | Aplicar mudanças comuns às três técnicas. Manter modelo, esforço, schema, ferramentas, limite de correção, exemplos, dados, pontuação e metas. | Testes offline de regressão, inclusive preços e alertas. O extrator não consulta IDs, respostas de D ou regras por contrato. |
+| AC04 | Preservar `evals/resultados/dev.json` byte a byte e manter seu recálculo offline no commit `a14b46a`. Gravar a nova campanha em `evals/resultados/dev-03b.json`. | Bloquear sobrescrita e retomada incompatível. Conferir o SHA-256 original `b637ac1b4589d41ddf4fbf5e03d2fd57c0862fe4ab46a68398635d438597e9b3`. |
+| AC05 | Repetir em D a mesma matriz e ordem de 72 combinações, após validar a pausa e a retomada. | Parear caso, técnica, repetição e etapa. Pausar antes da próxima execução se faltar telemetria ou o gasto atingir o limite autorizado. |
+| AC06 | Mostrar ganhos e regressões por campo, erros críticos, alertas, custo, latência e carga de revisão. | Recalcular offline, destacar D10–D12 e aplicar a mesma seleção por repetição. Sem aprovação, documentar os motivos e manter o lançamento bloqueado. |
+
+**Orçamento proposto para aprovação na PR:** manter a pausa de US$ 1,00 no acumulado das campanhas 03 e 03B. A primeira custou US$ 0,28385805. Restam US$ 0,71614195 até a pausa, verificada após cada execução. Exibir separadamente o custo da nova campanha. O limite de seleção de US$ 0,05 por contrato continua independente.
+
+**Sequência:** testes de regressão → ajustes comuns → verificação de isolamento e orçamento → campanha autorizada → relatório pareado. A melhoria observada em D orienta o desenvolvimento; a avaliação de generalização continua reservada para H na Onda 05.
 
 ### 04 — Demo e revisão humana
 
