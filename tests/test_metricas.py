@@ -1,5 +1,6 @@
 import json
 import shutil
+from hashlib import sha256
 
 import pytest
 
@@ -32,6 +33,56 @@ def avaliar(caso, dados):
 
     g = json.loads((DEV / f'{caso}.json').read_bytes())
     return pontuar(g, ler(texto(caso)), dados, final=False)
+
+
+def test_snapshot_few_shot_apos_preparo(api, tmp_path, monkeypatch):
+    from evals import rodar
+    from extrator import prompts
+
+    copia = shutil.copytree(DEV.parent / 'exemplos', tmp_path / 'exemplos')
+    monkeypatch.setattr(prompts, 'EXEMPLOS', copia)
+    destino = tmp_path / 'resultados/dev.json'
+    monkeypatch.setattr(rodar, 'DESTINO', destino)
+    salvar = rodar.salvar
+
+    def trocar_exemplo(a, fd):
+        salvar(a, fd)
+        if a['em_curso']:
+            (copia / 'E01.txt').write_text('exemplo alterado')
+        else:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(rodar, 'salvar', trocar_exemplo)
+    monkeypatch.setattr(rodar, 'matriz', lambda: [dict(caso='D03', repeticao=1, tecnica='few-shot')])
+    dados = proposta('D03')
+    dados[PARCELA]['valor'] = 148000
+    api[0].extend([resposta(dados), busca(PARCELA), resposta(dados)])
+    with pytest.raises(KeyboardInterrupt):
+        rodar.main(['dev'])
+    hashes = json.loads(destino.read_bytes())['config']['prompts_sha256']
+    assert [sha256(p['instructions'].encode()).hexdigest() for p in api[1]] == [
+        hashes['few-shot'], hashes['correcao'], hashes['correcao']]
+
+
+@pytest.mark.parametrize('campo', ['inicio', 'fim'])
+def test_data_com_espacos_e_erro_critico(campo):
+    d = proposta('D01')
+    d[campo]['valor'] = f" {d[campo]['valor']} "
+    c = avaliar('D01', d)['campos'][campo]
+    assert c['erro_valor'] and c['critico'] and not c['acerto']
+    assert not c['rotulo_pontuacao'] and not c['erro_evidencia']
+
+
+@pytest.mark.parametrize('campo,rotulo,forma', [
+    ('contratante', 'CNPJ', False), ('contratada', 'Vigência', False),
+    ('pagamento', 'Valor total', False), ('objeto', 'Parcela', False),
+    ('cnpj_contratante', 'CNPJ', True), ('contratada', 'Contratada', True),
+])
+def test_rotulo_deve_corresponder_ao_campo(campo, rotulo, forma):
+    d = proposta('D01')
+    d[campo]['valor'] = rotulo + ': ' + d[campo]['valor']
+    c = avaliar('D01', d)['campos'][campo]
+    assert c['erro_valor'] and not c['acerto'] and c['rotulo_pontuacao'] is forma
 
 
 def test_valor_e_evidencia_independentes():
@@ -103,7 +154,7 @@ def campanha(tmp_path, monkeypatch):
                 for i in range(1, 13)}
     chamadas = []
 
-    def fake(entrada, tecnica):
+    def fake(entrada, tecnica, prompts):
         caso = entradas[entrada]
         chamadas.append((caso, tecnica))
         p = Proposta.model_validate(proposta(caso))
@@ -113,7 +164,7 @@ def campanha(tmp_path, monkeypatch):
         return Execucao(primeira=p, final=f, eventos=[e], primeira_ms=2, final_ms=3,
                         custo_usd=e['custo_usd'])
 
-    monkeypatch.setattr(rodar, 'extrair', fake)
+    monkeypatch.setattr(rodar, 'extrair_preparado', fake)
     return rodar, destino, chamadas
 
 
@@ -136,7 +187,7 @@ def test_matriz_pdf_desempate_e_resumo_offline(campanha, capsys):
 @pytest.mark.parametrize('incompleta', [False, True])
 def test_pausa_persistente(campanha, monkeypatch, incompleta):
     rodar, destino, chamadas = campanha
-    fake = rodar.extrair
+    fake = rodar.extrair_preparado
 
     def cara(*args):
         r = fake(*args)
@@ -147,7 +198,7 @@ def test_pausa_persistente(campanha, monkeypatch, incompleta):
             r.custo_usd = .6
         return r
 
-    monkeypatch.setattr(rodar, 'extrair', cara)
+    monkeypatch.setattr(rodar, 'extrair_preparado', cara)
     for _ in range(2):
         assert rodar.main(['dev']) != 0
     a = json.loads(destino.read_bytes())
@@ -173,7 +224,7 @@ def test_interrupcao_ambigua_bloqueia_reenvio(campanha, monkeypatch):
     with monkeypatch.context() as m:
         def interromper(*args):
             raise KeyboardInterrupt
-        m.setattr(rodar, 'extrair', interromper)
+        m.setattr(rodar, 'extrair_preparado', interromper)
         with pytest.raises(KeyboardInterrupt):
             rodar.main(['dev'])
     assert destino.exists() and rodar.main(['dev']) != 0 and not chamadas
@@ -183,11 +234,11 @@ def test_selecao_por_repeticao_custo_latencia_e_falha(campanha):
     from evals.metricas import resumir
 
     rodar, _, _ = campanha
-    _, casos = rodar.preparar()
+    _, casos, prompts = rodar.preparar()
     linhas = []
     for chave in rodar.matriz():
         t = chave['tecnica']
-        r = rodar.extrair(casos[chave['caso']][0], t)
+        r = rodar.extrair_preparado(casos[chave['caso']][0], t, prompts)
         if t == 'zero-shot':
             r.eventos[0].update(entrada=200, custo_usd=.0001815)
             r.custo_usd = .0001815
@@ -210,10 +261,10 @@ def test_selecao_por_repeticao_custo_latencia_e_falha(campanha):
 
 def test_falha_com_custo_nao_libera_campanha(campanha):
     rodar, _, _ = campanha
-    _, casos = rodar.preparar()
+    _, casos, prompts = rodar.preparar()
     linhas = []
     for chave in rodar.matriz():
-        r = rodar.extrair(casos[chave['caso']][0], chave['tecnica'])
+        r = rodar.extrair_preparado(casos[chave['caso']][0], chave['tecnica'], prompts)
         if not linhas:
             r.erro, r.primeira, r.final = 'Recusa', None, None
         linhas.append(rodar.registrar(chave, r.model_dump(), casos))

@@ -40,7 +40,7 @@ FERRAMENTA = {'type': 'function', 'name': 'buscar_evidencias', 'strict': True,
               'parameters': Busca.model_json_schema()}
 
 
-def _corrigir(cliente, execucao, documento, ficha, alvos):
+def _corrigir(cliente, execucao, documento, ficha, alvos, instrucoes):
     motivos = {p.alvo: p.motivo for p in ficha.pendencias if p.alvo in alvos}
 
     def buscar(busca):
@@ -51,10 +51,14 @@ def _corrigir(cliente, execucao, documento, ficha, alvos):
 
     pedido = f'Busque exatamente os alvos {alvos} e corrija {motivos} na proposta: '
     return rodada(cliente, execucao.eventos, execucao.primeira, alvos, pedido,
-                  FERRAMENTA, Busca, buscar, INSTRUCOES)
+                  FERRAMENTA, Busca, buscar, instrucoes)
 
 
 def extrair(entrada: str | bytes, tecnica: str) -> Execucao:
+    return extrair_preparado(entrada, tecnica, None)
+
+
+def extrair_preparado(entrada, tecnica, prompts) -> Execucao:
     inicio = monotonic()
     if tecnica not in TECNICAS:
         return Execucao(erro='Técnica não suportada.')
@@ -70,13 +74,14 @@ def extrair(entrada: str | bytes, tecnica: str) -> Execucao:
         with OpenAI(max_retries=0) as cliente:
             texto = '\n\n'.join(p.trecho for p in documento)
             try:
-                r.primeira = _chamar(cliente, r.eventos, 'extracao', texto,
-                                     instrucao(INSTRUCOES, tecnica), text_format=Proposta)
+                pedido = instrucao(INSTRUCOES, tecnica) if prompts is None else prompts[tecnica]
+                r.primeira = _chamar(cliente, r.eventos, 'extracao', texto, pedido, text_format=Proposta)
             finally:
                 r.primeira_ms = (monotonic() - inicio) * 1000
             ficha, alvos = validar(documento, r.primeira, documento_id)
             if alvos:
-                corrigida = _corrigir(cliente, r, documento, ficha, alvos)
+                correcao = INSTRUCOES if prompts is None else prompts['correcao']
+                corrigida = _corrigir(cliente, r, documento, ficha, alvos, correcao)
                 ficha, _ = validar(documento, corrigida, documento_id)
             r.final = ficha
     except Falha as erro:

@@ -11,6 +11,10 @@ from extrator.schema import CamposPropostos
 
 CAMPOS = tuple(CamposPropostos.model_fields)
 CRITICOS = set(CAMPOS) - {'objeto', 'pagamento', 'periodicidade'}
+DATAS = {'inicio', 'fim'}
+ROTULOS = {'cnpj_contratante': 'cnpj', 'cnpj_contratada': 'cnpj',
+           'inicio': 'vigência', 'fim': 'vigência',
+           'valor_total_centavos': 'valor total', 'valor_parcela_centavos': 'parcela'}
 TOKENS = ('entrada', 'cache', 'saida')
 TARIFA = {'data': '2026-03-17', 'entrada': .75, 'cache': .075, 'saida': 4.50}
 
@@ -22,9 +26,13 @@ def normalizar(v):
 def _so_forma(chave, valor, esperado):
     if not isinstance(valor, str) or not isinstance(esperado, str):
         return False
+    if normalizar(valor) == normalizar(esperado):
+        return False
     palavras = re.findall(r'\w+', normalizar(valor))
     alvo = re.findall(r'\w+', normalizar(esperado))
-    rotulos = [chave.split('_'), ['cnpj'], ['vigência'], ['valor', 'total'], ['parcela']]
+    rotulos = [chave.split('_')]
+    if chave in ROTULOS:
+        rotulos.append(ROTULOS[chave].split())
     return palavras == alvo or any(palavras == r + alvo for r in rotulos)
 
 
@@ -60,7 +68,7 @@ def pontuar(g, documento, dados, final):
         citas = item.get('evidencias' if final else 'trechos', [])
         local, aceita = _evidencias(documento, citas, g['evidencias'].get(k, []))
         localizavel &= not previsto or local
-        errado = previsto and normalizar(valor) != normalizar(alvo)
+        errado = previsto and (valor != alvo if k in DATAS else normalizar(valor) != normalizar(alvo))
         campos[k] = dict(esperado=esperado, previsto=previsto, conflito=k in g['conflitos'],
                          acerto=previsto and esperado and not errado and aceita,
                          omissao=esperado and not previsto, erro_valor=errado,

@@ -8,9 +8,10 @@ from hashlib import sha256
 from pathlib import Path
 from random import Random
 from tempfile import NamedTemporaryFile
+from types import MappingProxyType
 
 from extrator.documento import ler
-from extrator.pipeline import FERRAMENTA, INSTRUCOES, extrair
+from extrator.pipeline import FERRAMENTA, INSTRUCOES, extrair_preparado
 from extrator.prompts import TECNICAS, instrucao
 from extrator.risco import MODELO
 from extrator.schema import Execucao, Proposta
@@ -63,15 +64,16 @@ def preparar():
                                                 'risco', 'validacao', 'precos')]
     fontes += ['evals/rodar.py', 'evals/metricas.py', 'uv.lock']
     hashes = {n: sha256((RAIZ.parent / n).read_bytes()).hexdigest() for n in fontes}
-    prompts = {t: sha256(instrucao(INSTRUCOES, t).encode()).hexdigest() for t in TECNICAS}
+    prompts = MappingProxyType({**{t: instrucao(INSTRUCOES, t, arquivos) for t in TECNICAS},
+                                'correcao': INSTRUCOES})
     config = dict(manifesto_sha256=MANIFESTO, arquivos={g: manifesto[g] for g in ('dev', 'exemplos')},
                   modelo=MODELO, effort='none', store=False, max_retries=0, max_correcoes=1,
                   ferramenta=FERRAMENTA, schema=Proposta.model_json_schema(), semente=SEMENTE,
                   tarifa_usd_milhao=TARIFA, limite_usd=LIMITE, fontes_sha256=hashes,
-                  prompts_sha256={**prompts, 'correcao': prompts['zero-shot']},
+                  prompts_sha256={k: sha256(v.encode()).hexdigest() for k, v in prompts.items()},
                   atribuicao={k: {c: g[c] for c in ('fonte', 'permissao')}
                               for k, (_, g, _) in casos.items() if g['origem'] == 'publico'})
-    return config, casos
+    return config, casos, prompts
 
 
 def salvar(artefato, diretorio):
@@ -108,7 +110,7 @@ def carregar(config, casos, ordem, *, somente_leitura=False):
     return a
 
 
-def executar(diretorio, config, casos, ordem):
+def executar(diretorio, config, casos, ordem, prompts):
     a = (carregar(config, casos, ordem) if DESTINO.exists() else
          dict(config=config, execucoes=[], resumo=resumir([]), em_curso=None))
     linhas = a['execucoes']
@@ -126,7 +128,7 @@ def executar(diretorio, config, casos, ordem):
         a['em_curso'] = chave
         salvar(a, diretorio)
         caso, tecnica = chave['caso'], chave['tecnica']
-        r = extrair(casos[caso][0], tecnica)
+        r = extrair_preparado(casos[caso][0], tecnica, prompts)
         linhas.append(registrar(chave, r.model_dump(), casos))
         a.update(em_curso=None, resumo=resumir(linhas))
         salvar(a, diretorio)
@@ -140,7 +142,7 @@ def main(argv=None):
         print('Uso: python -m evals.rodar dev|resumo', file=sys.stderr)
         return 2
     try:
-        config, casos = preparar()
+        config, casos, prompts = preparar()
         ordem = list(matriz())
         if args == ['resumo']:
             a = carregar(config, casos, ordem, somente_leitura=True)
@@ -150,7 +152,7 @@ def main(argv=None):
         fd = os.open(DESTINO.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return executar(fd, config, casos, ordem)
+            return executar(fd, config, casos, ordem, prompts)
         finally:
             os.close(fd)
     except (OSError, ValueError, KeyError, TypeError) as erro:
