@@ -384,7 +384,10 @@ def test_leitura_publica_usa_so_a_chave_do_visitante(openai_falsa, caplog):
     for lugar in (tela(at), at.json[0].value, guardado, caplog.text):
         assert 'visitante-0123' not in lugar
     clicar(at, 'Trocar contrato')
-    assert at.text_input(key='chave').value.strip() == DO_VISITANTE  # Para ler outro sem colar de novo.
+    campo = at.text_input(key='chave')  # Para ler outro sem colar de novo.
+    assert campo.value.strip() == DO_VISITANTE and campo.proto.set_value  # Sem isto, o navegador mostra vazio.
+    texto = at.text_area(key='texto')
+    assert texto.value == '' and texto.proto.set_value
 
 
 @pytest.mark.parametrize('recusa,espera', [

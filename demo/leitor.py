@@ -79,6 +79,10 @@ def abrir_pelo_link():
 def sair():
     for k in ('contrato', 'revisao', 'msgs', 'foco', 'form', 'pulo', 'subir'):
         S.pop(k, None)
+    # O formulário volta à tela agora, e só um valor gravado nesta execução chega ao navegador.
+    S.texto = ''
+    if 'chave' in S:
+        S.chave = S.chave
 
 
 def dizer(fala, *respostas):
