@@ -196,7 +196,7 @@ def test_perguntas_por_contrato(caso, espera):
     for pergunta in ('Quais são os riscos?', 'Quanto custa?', 'Até quando vale?', 'Posso confiar nisso?', 'Ver resumo'):
         clicar(at, pergunta)
     texto = tela(at)
-    assert all(e in texto for e in espera) and '167 de 168' in texto
+    assert all(e in texto for e in espera) and '106 de 124' in texto and 'reprovado' in texto
     assert len(at.download_button) == 1
 
 

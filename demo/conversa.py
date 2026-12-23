@@ -230,9 +230,10 @@ def responder(pergunta, ficha, alteracoes=()):
         r['paras'] = [
             'Cada resposta aponta para a frase do contrato, e regras fixas conferem CNPJ, datas e valores. '
             'Se algo não se sustenta, eu aviso em vez de completar.',
-            'Nos 12 contratos de teste, lidos duas vezes, esta versão acertou 167 de 168 informações. '
-            'Eles também serviram para ajustar o sistema. O teste com contratos inéditos ainda não foi '
-            'feito, então confira o que for importante.']
+            'Com cautela. Nos 12 contratos usados para ajustar o sistema, ele acertou 167 de 168 informações. '
+            'Em 8 contratos inéditos, acertou 106 de 124 e foi reprovado nos critérios que definimos antes do teste. '
+            'Em um deles, com campos em branco, errou o nome das empresas. Trate o resultado como uma '
+            'primeira leitura e confira no contrato.']
     else:
         r['paras'] = ['Este é o resumo final.' if not duvidas else
                       'Este é o resumo. Ele sai marcado como "precisa de revisão", porque ainda há ponto em aberto.',

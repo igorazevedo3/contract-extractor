@@ -241,6 +241,8 @@ def painel_comparacao():
     st.write('**Nos 12 contratos de desenvolvimento:** zero-shot e few-shot passaram em todos os limites nas duas '
              'repetições. CoT foi reprovado em uma, por confirmar um título de cláusula como objeto. Few-shot foi '
              'escolhido pelo menor custo médio, US\\$ 0,0032.')
+    st.write('**Em 8 contratos inéditos:** as três técnicas foram reprovadas. Few-shot acertou 106 de 124 campos, com '
+             '4 erros críticos. As regras recusaram respostas certas escritas de um jeito que elas não conheciam.')
 
 
 def painel_etapas():
