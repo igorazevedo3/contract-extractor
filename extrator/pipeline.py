@@ -10,7 +10,7 @@ from openai import OpenAI, OpenAIError
 
 from .documento import ler
 from .prompts import TECNICAS, instrucao
-from .risco import Falha, _chamar, rodada
+from .risco import Falha, _chamar, mensagem_api, rodada
 from .schema import Execucao, Modelo, Proposta
 from .validacao import validar
 
@@ -100,8 +100,8 @@ def extrair_preparado(entrada, tecnica, prompts) -> Execucao:
             r.final = ficha
     except Falha as erro:
         r.erro = str(erro)
-    except OpenAIError:
-        r.erro = 'Falha na API OpenAI. Confira OPENAI_API_KEY e acesso.'
+    except OpenAIError as erro:
+        r.erro = mensagem_api(erro)
     except (ValueError, TypeError, AttributeError):
         r.erro = 'Resposta inválida do provedor.'
     custos = [e['custo_usd'] for e in r.eventos]

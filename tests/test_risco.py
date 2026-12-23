@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import httpx
@@ -33,8 +34,13 @@ def api(monkeypatch):
         if not fila:
             pytest.fail('chamada adicional')
         item = fila.pop(0)
-        if item == 500:
-            return httpx.Response(500, request=request, json={'error': 'segredo'})
+        if isinstance(item, Exception):
+            raise item
+        if isinstance(item, int):
+            return httpx.Response(item, request=request, json={'error': 'segredo'})
+        if isinstance(item, tuple):
+            return httpx.Response(item[0], request=request, headers={'x-request-id': 'req_1'},
+                                  json={'error': {'message': 'segredo', 'code': item[1]}})
         uso = {'input_tokens': 100, 'input_tokens_details': {'cached_tokens': 20},
                'output_tokens': 10, 'total_tokens': 110, 'output_tokens_details': {}}
         return httpx.Response(200, request=request, json={
@@ -44,6 +50,7 @@ def api(monkeypatch):
 
     monkeypatch.setenv('OPENAI_API_KEY', 'ficticia')
     monkeypatch.setattr(httpx.Client, 'send', enviar)
+    monkeypatch.setattr(time, 'sleep', lambda s: None)
     return fila, pedidos
 
 
@@ -102,14 +109,61 @@ def test_argumento_invalido_interrompe_rodada(api):
     assert 'segredo' not in str(r) and len(api[1]) == 2
 
 
-def test_falha_sem_retry_ou_vazamento(api):
+def test_falha_persistente_esgota_tentativas_sem_vazamento(api):
     from extrator.risco import provar
 
-    api[0].append(500)
+    api[0].extend([500] * 3)
     r = provar(D01)
-    assert r['estado'] == 'erro' and r['erro'] and r['final'] is None
-    assert len(api[1]) == len(r['eventos']) == 1
+    assert r['estado'] == 'erro' and 'HTTP 500' in r['erro'] and r['final'] is None
+    assert len(api[1]) == 3 and len(r['eventos']) == 1
+    (e,) = r['eventos']
+    assert [f['status'] for f in e['falhas']] == [500] * 3
+    assert e['custo_usd'] is None and r['custo_usd'] is None
     assert 'segredo' not in str(r) and 'ficticia' not in str(r)
+
+
+@pytest.mark.parametrize('falha,tipo,status', [
+    (httpx.ConnectError('segredo'), 'APIConnectionError', None),
+    (httpx.ReadTimeout('segredo'), 'APITimeoutError', None),
+    ((408, None), 'APIStatusError', 408),
+    ((429, 'rate_limit_exceeded'), 'RateLimitError', 429),
+    ((503, None), 'InternalServerError', 503),
+])
+def test_falha_transitoria_tenta_de_novo_e_registra(api, monkeypatch, falha, tipo, status):
+    from extrator.risco import provar
+
+    esperas = []
+    monkeypatch.setattr(time, 'sleep', esperas.append)
+    api[0].extend([falha, falha, mensagem(PARCELA, TOTAL)])
+    r = provar(D01)
+    assert r['estado'] == 'completo' and len(api[1]) == 3
+    assert api[1][0] == api[1][1] == api[1][2]
+    (e,) = r['eventos']
+    assert [f['tipo'] for f in e['falhas']] == [tipo] * 2
+    assert all(f['status'] == status and f['latencia_ms'] >= 0 for f in e['falhas'])
+    assert e['custo_usd'] == pytest.approx(0.0001065)
+    assert len(esperas) == 2 and 0 < esperas[0] < esperas[1]
+    assert 'segredo' not in str(r)
+
+
+@pytest.mark.parametrize('falha', [(400, 'invalid'), (401, 'invalid_api_key'), (403, None),
+                                   (429, 'insufficient_quota')])
+def test_falha_definitiva_nao_repete(api, falha):
+    from extrator.risco import provar
+
+    api[0].append(falha)
+    r = provar(D01)
+    assert r['estado'] == 'erro' and len(api[1]) == 1
+    (f,) = r['eventos'][0]['falhas']
+    assert (f['status'], f['codigo'], f['requisicao']) == (*falha, 'req_1')
+    assert 'segredo' not in str(r)
+
+
+def test_codigo_inesperado_do_provedor_nao_e_gravado(api):
+    from extrator.risco import provar
+
+    api[0].append((400, 'segredo com espaços'))
+    assert 'segredo' not in str(provar(D01))
 
 
 @pytest.mark.parametrize('espontanea', [False, True])
@@ -188,7 +242,7 @@ def test_cli_reprova_d03_sem_conflito(api, monkeypatch, estado):
 def test_cli_para_em_erro(api, capsys):
     from extrator.risco import main
 
-    api[0].append(500)
+    api[0].extend([500] * 3)
     assert main() == 1
     assert json.loads(capsys.readouterr().out)['estado'] == 'erro'
 

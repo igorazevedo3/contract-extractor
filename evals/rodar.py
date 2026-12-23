@@ -13,7 +13,7 @@ from types import MappingProxyType
 from extrator.documento import ler
 from extrator.pipeline import EXTRACAO, FERRAMENTA, INSTRUCOES, extrair_preparado
 from extrator.prompts import TECNICAS, instrucao
-from extrator.risco import MODELO
+from extrator.risco import ESPERAS, MODELO
 from extrator.schema import Execucao, Proposta
 
 from .metricas import TARIFA, medir, resumir
@@ -23,9 +23,13 @@ RAIZ = Path(__file__).resolve().parent
 PUBLICADO = RAIZ / 'resultados/dev.json'
 DESTINO = PUBLICADO
 SHA_ORIGINAL = 'b637ac1b4589d41ddf4fbf5e03d2fd57c0862fe4ab46a68398635d438597e9b3'
+# Lote parado em D06. Recalcular só no commit c027786; aqui entra apenas o gasto.
+INTERROMPIDO = RAIZ / 'resultados/dev-03b.json'
+SHA_INTERROMPIDO = 'ef405145f27baa1f13d78e04a148a5d3841758be22934ebdd05a261a3ddbfbf1'
 MANIFESTO = 'b829f1edffa22eb8b8ba269d8d401150cb44cdfa3c98131dedd04fbe61ba6628'
 SEMENTE = 20260317
 LIMITE = 1.0
+RESERVA = .01  # Por tentativa sem custo informado. Entra na pausa, não na métrica.
 
 
 def matriz():
@@ -79,7 +83,7 @@ def preparar():
 
 
 def _destino(config):
-    return DESTINO.with_name('dev-03b.json') if 'original_sha256' in config else DESTINO
+    return DESTINO.with_name('dev-03b2.json') if 'original_sha256' in config else DESTINO
 
 
 def _digest(a):
@@ -88,7 +92,7 @@ def _digest(a):
 
 def salvar(artefato, diretorio):
     destino = _destino(artefato['config'])
-    if destino.is_symlink() or destino.resolve() == PUBLICADO.resolve():
+    if destino.is_symlink() or destino.resolve() in (PUBLICADO.resolve(), INTERROMPIDO.resolve()):
         raise ValueError('Destino protegido')
     if destino != DESTINO:
         artefato = dict(artefato, sha256=_digest(artefato))
@@ -139,7 +143,7 @@ def _original(config, casos, ordem):
     # Só os componentes revisados podem diferir da versão autenticada pelo hash.
     anterior = a['config']
     fontes = config['fontes_sha256'].copy()
-    for nome in ('extrator/pipeline.py', 'extrator/validacao.py', 'evals/rodar.py'):
+    for nome in ('extrator/pipeline.py', 'extrator/validacao.py', 'extrator/risco.py', 'evals/rodar.py'):
         fontes[nome] = anterior['fontes_sha256'][nome]
     prompts = dict(anterior['prompts_sha256'], correcao=config['prompts_sha256']['correcao'])
     esperado = dict(config, fontes_sha256=fontes, prompts_sha256=prompts)
@@ -155,8 +159,18 @@ def _somar(anterior, atual):
     return round(anterior + atual, 9)
 
 
+def _reserva(linhas):
+    return round(RESERVA * sum(len(e.get('falhas', [])) for l in linhas
+                               for e in l['execucao']['eventos']), 9)
+
+
 def _config_nova(config, original):
-    return dict(config, original_sha256=SHA_ORIGINAL, gasto_anterior_usd=original['resumo']['gasto_usd'])
+    parado = json.loads(_conferir(INTERROMPIDO, SHA_INTERROMPIDO))
+    custos = [e['custo_usd'] for l in parado['execucoes'] for e in l['execucao']['eventos']]
+    gasto = sum(RESERVA if c is None else c for c in custos)
+    return dict(config, original_sha256=SHA_ORIGINAL, interrompido_sha256=SHA_INTERROMPIDO,
+                gasto_anterior_usd=_somar(original['resumo']['gasto_usd'], gasto),
+                tentativas=dict(maximo=len(ESPERAS) + 1, esperas_s=list(ESPERAS), reserva_usd=RESERVA))
 
 
 def executar(diretorio, config, casos, ordem, prompts, *, pareada=False):
@@ -170,7 +184,8 @@ def executar(diretorio, config, casos, ordem, prompts, *, pareada=False):
          dict(config=config, execucoes=[], resumo=resumir([]), em_curso=None))
     linhas = a['execucoes']
     while True:
-        gasto = _somar(previo, a['resumo']['gasto_usd'])
+        reserva = _reserva(linhas)
+        gasto = _somar(previo + reserva, a['resumo']['gasto_usd'])
         if gasto is None or gasto >= LIMITE:
             print('Pausa: telemetria incompleta ou limite atingido. Solicitar decisão na PR.')
             return 2
@@ -189,7 +204,8 @@ def executar(diretorio, config, casos, ordem, prompts, *, pareada=False):
         salvar(a, diretorio)
         print(f"{len(linhas)}/72 {caso} {tecnica} R{chave['repeticao']} "
               f"{'falha' if r.erro else 'ok'} US$ {a['resumo']['gasto_usd']} "
-              f"acumulado US$ {_somar(previo, a['resumo']['gasto_usd'])}", flush=True)
+              f"reserva US$ {_reserva(linhas)} "
+              f"acumulado US$ {_somar(previo + _reserva(linhas), a['resumo']['gasto_usd'])}", flush=True)
 
 
 def _ponto(linha, fase):
@@ -216,13 +232,15 @@ def comparar(original, nova):
                              perdas=[k for k in delta if delta[k] < 0])
         pares.append(par)
     v1, v2 = original['resumo'], nova['resumo']
-    return dict(original=v1, nova=v2, pares=pares,
-                acumulado_usd=_somar(v1['gasto_usd'], v2['gasto_usd']))
+    reserva = _reserva(nova['execucoes'])
+    # O acumulado inclui o lote interrompido e as reservas por cobrança desconhecida.
+    return dict(original=v1, nova=v2, pares=pares, reserva_usd=reserva,
+                acumulado_usd=_somar(nova['config']['gasto_anterior_usd'] + reserva, v2['gasto_usd']))
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    modos = ('dev', 'resumo', 'dev-03b', 'resumo-03b', 'comparar')
+    modos = ('dev', 'resumo', 'dev-03b2', 'resumo-03b2', 'comparar')
     if len(args) != 1 or args[0] not in modos:
         print('Uso: python -m evals.rodar ' + '|'.join(modos), file=sys.stderr)
         return 2
@@ -244,7 +262,7 @@ def main(argv=None):
             if modo == 'resumo':
                 print(json.dumps(a['resumo'], ensure_ascii=False))
                 return 0
-        if modo in ('resumo-03b', 'comparar'):
+        if modo in ('resumo-03b2', 'comparar'):
             original = _original(config, casos, ordem)
             nova = carregar(_config_nova(config, original), casos, ordem, somente_leitura=True)
             resultado = comparar(original, nova) if modo == 'comparar' else nova['resumo']
@@ -254,7 +272,7 @@ def main(argv=None):
         fd = os.open(DESTINO.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return executar(fd, config, casos, ordem, prompts, pareada=modo == 'dev-03b')
+            return executar(fd, config, casos, ordem, prompts, pareada=modo == 'dev-03b2')
         finally:
             os.close(fd)
     except (OSError, ValueError, KeyError, TypeError) as erro:

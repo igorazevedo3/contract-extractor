@@ -1,11 +1,13 @@
 """Prova de preço: extração → opcionalmente uma busca e uma correção."""
 
 import json
+import re
+import time
 from pathlib import Path
 from time import perf_counter
 from typing import Literal
 
-from openai import OpenAI, OpenAIError
+from openai import APIConnectionError, APIStatusError, OpenAI, OpenAIError
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from .precos import Proposta, buscar_evidencias, validar
@@ -27,22 +29,60 @@ FERRAMENTA = {'type': 'function', 'name': 'buscar_evidencias', 'strict': True,
               'parameters': Busca.model_json_schema()}
 
 
+ESPERAS = (2, 10)  # Segundos antes da segunda e da terceira tentativa.
+
+
 class Falha(Exception):
     """Somente mensagens locais, seguras para exibição."""
+
+
+def _transitoria(erro):
+    # Quota esgotada também chega como 429, mas repetir não resolve.
+    if isinstance(erro, APIStatusError):
+        return (erro.status_code in (408, 429) or erro.status_code >= 500) and erro.code != 'insufficient_quota'
+    return isinstance(erro, APIConnectionError)
+
+
+def _registro(erro, inicio):
+    # Nunca guardar mensagem, corpo ou cabeçalhos: só identificadores curtos.
+    def seguro(v):
+        return v if isinstance(v, str) and re.fullmatch(r'[\w-]{1,64}', v) else None
+
+    return {'tipo': type(erro).__name__, 'status': getattr(erro, 'status_code', None),
+            'codigo': seguro(getattr(erro, 'code', None)),
+            'requisicao': seguro(getattr(erro, 'request_id', None)),
+            'latencia_ms': round((perf_counter() - inicio) * 1000, 2)}
+
+
+def mensagem_api(erro):
+    status = getattr(erro, 'status_code', None)
+    texto = f'Falha na API OpenAI: {type(erro).__name__}' + (f' (HTTP {status}).' if status else '.')
+    if isinstance(erro, APIConnectionError) or status not in (None, 401, 403):
+        return texto
+    return texto + ' Confira OPENAI_API_KEY e acesso.'
 
 
 def _chamar(cliente, eventos, etapa, entrada, instrucoes=INSTRUCOES, **opcoes):
     evento = {'etapa': etapa, 'modelo': MODELO, 'entrada': None, 'cache': None,
               'saida': None, 'custo_usd': None}
     eventos.append(evento)
-    inicio = perf_counter()
-    try:
-        resposta = cliente.responses.parse(
-            model=MODELO, reasoning={'effort': 'none'}, store=False,
-            instructions=instrucoes, input=entrada, **opcoes,
-        )
-    finally:
-        evento['latencia_ms'] = round((perf_counter() - inicio) * 1000, 2)
+    # Só falha transitória de transporte repete, com o mesmo pedido. Cada tentativa
+    # sem resposta fica em `falhas`, pois sua cobrança é desconhecida.
+    for espera in (*ESPERAS, None):
+        inicio = perf_counter()
+        try:
+            resposta = cliente.responses.parse(
+                model=MODELO, reasoning={'effort': 'none'}, store=False,
+                instructions=instrucoes, input=entrada, **opcoes,
+            )
+            break
+        except OpenAIError as erro:
+            evento.setdefault('falhas', []).append(_registro(erro, inicio))
+            if espera is None or not _transitoria(erro):
+                raise
+        finally:
+            evento['latencia_ms'] = round((perf_counter() - inicio) * 1000, 2)
+        time.sleep(espera)
     uso = resposta.usage
     if not uso or not uso.input_tokens_details:
         raise Falha('Telemetria ausente.')
@@ -117,8 +157,8 @@ def _executar(texto, injetada=None):
                              estado='revisar' if pendencias else 'completo')
     except Falha as erro:
         resultado.update(estado='erro', erro=str(erro))
-    except OpenAIError:
-        resultado.update(estado='erro', erro='Falha na API OpenAI. Confira OPENAI_API_KEY e acesso.')
+    except OpenAIError as erro:
+        resultado.update(estado='erro', erro=mensagem_api(erro))
     except ValueError:
         resultado.update(estado='erro', erro='Resposta inválida do provedor.')
     custos = [e['custo_usd'] for e in eventos]
