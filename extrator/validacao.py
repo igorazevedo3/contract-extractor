@@ -98,6 +98,10 @@ def _recortar(chave, valor):
         valor = re.sub(prefixo, '', valor.strip(), flags=re.I)
         if re.fullmatch(generico, valor, re.I):
             return None
+    if chave.startswith('cnpj_') and re.fullmatch(
+            r'[A-Z0-9]{2}\.[A-Z0-9]{3}\.[A-Z0-9]{3}/[A-Z0-9]{4}-\d{2}', valor):
+        # Só o formato oficial. Dígitos e papel continuam conferidos contra o trecho.
+        valor = re.sub(r'[./-]', '', valor)
     if chave == 'objeto':
         valor = re.split(r'[.;](?:\s|$)|\s+em formato\s+', valor, 1, flags=re.I)[0]
         introducao = (rf'(?:objeto|escopo|serviço)\s*:\s*|[ao]\s+(?:{PAPEL})\s+fará\s+'
@@ -294,7 +298,7 @@ def validar(documento, proposta, documento_id):
         if chave == 'pagamento':
             valor, apoio = _pagamento(valor, locais)
         else:
-            contexto = chave in ('contratante', 'contratada', 'inicio', 'fim', 'objeto') or chave.startswith('cnpj_')
+            contexto = chave in ('contratante', 'contratada', 'inicio', 'fim', 'objeto', 'periodicidade') or chave.startswith('cnpj_')
             apoio = [b if contexto else e for e, b, i in locais if _sustenta(chave, valor, e, b, i)]
         if not apoio and chave in PRECOS and valor in valores and len(por_trecho) == 1:
             apoio = _ampliar_preco(valor, fontes, locais)

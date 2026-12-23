@@ -170,3 +170,22 @@ def test_reticencias_nao_escondem_negacao():
     p = Proposta(**dados, multa=['...multa de 2%...'], renovacao_automatica=[], rescisao_com_aviso=[])
     assert not validar(ler('Não haverá multa de 2% neste contrato.'), p, 'teste')[0].alertas
     assert validar(ler('O atraso gera multa de 2% ao mês.'), p, 'teste')[0].alertas
+
+
+@pytest.mark.parametrize('valor,esperado', [
+    ('99.783.009/0001-83', '99783009000183'), ('99783009000183', '99783009000183'),
+    ('99.783.009/0001-84', None), ('99.783.010/0001-08', None),
+    ('CNPJ 99.783.009/0001-83', None), ('99-783-009.0001/83', None),
+])
+def test_cnpj_pontuado_vira_canonico_sem_corrigir_digito(valor, esperado):
+    c = campo(PARTES, 'cnpj_contratante', valor, 'a contratante Mar de Lã Ltda., CNPJ 99.783.009/0001-83.')
+    assert c.valor == esperado
+
+
+def test_periodicidade_cita_paragrafo_sem_aceitar_valor_errado():
+    texto = 'Objeto: limpeza.\n\nPreço em seis mensalidades de R$ 80,00 cada.'
+    c = campo(texto, 'periodicidade', 'mensal', 'mensalidades')
+    assert c.valor == 'mensal' and c.evidencias == ler(texto)[1:]
+    # O recorte citado ainda precisa sustentar o valor; o parágrafo é só contexto.
+    assert campo(texto, 'periodicidade', 'mensal', 'Preço').valor is None
+    assert campo(texto, 'periodicidade', 'anual', 'mensalidades').valor is None
