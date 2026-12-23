@@ -1,53 +1,74 @@
-# Extrator de contratos B2B em PT-BR
+# B2B contract extractor for Brazilian Portuguese
 
-[Abrir a demo](https://contract-extractor-v1.streamlit.app/) · [English](README.en.md)
+[Leia em português](README.pt.md) · **[See the case](https://contract-extractor-v1.streamlit.app/?lang=en)** · [Open the demo](https://contract-extractor-v1.streamlit.app/demo)
 
-Lê um contrato de serviços e devolve 11 campos e 3 alertas, cada um com a frase que o comprova. É um experimento de engenharia de IA: compara três formas de escrever o prompt e mede quanto regras em código corrigem o modelo.
+**Reads a service contract and returns 11 fields and 3 alerts, each with the sentence that supports it. When the text leaves a doubt, a person decides.** It is an AI engineering experiment: it compares three ways of writing the prompt and measures how much rules in code correct the model.
 
-**Resultado: reprovado no teste final.** O extrator acertou 99% dos campos nos contratos usados para ajustá-lo e 85% em contratos inéditos. Pelos critérios definidos antes das campanhas, não está pronto para uso real.
+**Result: it failed the final test.** The extractor got 99% of fields right on the contracts used to tune it, and 85% on unseen contracts. By the criteria set before the campaigns, it is not ready for real use.
 
-## O que os números mostram
+| You want to | Start here |
+|---|---|
+| See the value, no code | [Case page](https://contract-extractor-v1.streamlit.app/?lang=en), then the [contract with two prices](https://contract-extractor-v1.streamlit.app/demo?exemplo=D03) |
+| Review the engineering | [Technical mode](https://contract-extractor-v1.streamlit.app/demo?exemplo=D03&tecnico=1), [rules that check the LLM](extrator/validacao.py), [evals](evals/README.md) and [decisions](docs/decisoes.md) |
+| Read your own contract | [Demo with your OpenAI key](https://contract-extractor-v1.streamlit.app/demo?chave=1). [What happens to the key](#your-openai-key) |
+| Clone and adapt | [Run it on your machine](#run-it-on-your-machine), [extract other fields](#extract-other-fields) and [change the branding](#change-the-branding) |
 
-| Técnica | Campos, desenvolvimento | Campos, inéditos | Alertas, inéditos | Erros críticos, inéditos | Fichas para revisão, inéditos | Custo por contrato |
+The demo, the evaluation report and the docs are in Portuguese, like the contracts.
+
+## What the numbers show
+
+| Technique | Fields, development | Fields, unseen | Alerts, unseen | Critical errors, unseen | Records sent to review, unseen | Cost per contract |
 |---|---:|---:|---:|---:|---:|---:|
-| Zero-shot | 165/168 | 102/124 | 16/18 | 7 | 12/16 | US$ 0,0066 |
-| **Few-shot** | **167/168** | **106/124** | **16/18** | **4** | **13/16** | **US$ 0,0057** |
-| CoT | 163/168 | 104/124 | 16/18 | 10 | 12/16 | US$ 0,0065 |
+| Zero-shot | 165/168 | 102/124 | 16/18 | 7 | 12/16 | US$ 0.0066 |
+| **Few-shot** | **167/168** | **106/124** | **16/18** | **4** | **13/16** | **US$ 0.0057** |
+| CoT | 163/168 | 104/124 | 16/18 | 10 | 12/16 | US$ 0.0065 |
 
-São 12 contratos de desenvolvimento e 8 inéditos, cada um lido duas vezes por técnica. Few-shot foi escolhido antes de abrir os inéditos. Erro crítico é parte, CNPJ, data ou valor errado confirmado, ou preenchimento onde não havia informação. O limite era zero.
+There are 12 development contracts and 8 unseen ones, each read twice per technique. Few-shot was chosen before the unseen set was opened. A critical error is a wrong party, tax ID (CNPJ), date or amount that was confirmed, or a value filled in where the contract had none. The limit was zero.
 
-## Por que reprovou
+## Why it failed
 
-**As regras de validação ficaram presas às redações dos contratos de desenvolvimento.** Nos inéditos, o modelo sozinho acertou 114 de 124 campos. Depois das regras, restaram 106.
+**The validation rules were tied to the wording of the development contracts.** On unseen contracts, the model alone got 114 of 124 fields right. After the rules, 106 were left.
 
-- **Respostas certas recusadas.** Em pagamento, o modelo acertou os 8 casos perdidos, mas a regra não reconheceu redações como "contra apresentação do relatório final". O mesmo ocorreu com "perfazendo R$ 18.000,00" e "deverá avisar".
-- **Erros graves evitados, mas não todos.** As regras reduziram os erros críticos de 10 para 4. Os quatro vieram de uma minuta com campos em branco: "Clique ou toque aqui para inserir o texto" foi aceito como nome de empresa.
+- **Correct answers rejected.** For payment terms, the model was right in all 8 lost cases, but the rule did not recognise wording such as "contra apresentação do relatório final" (on delivery of the final report). The same happened with "perfazendo R$ 18.000,00" (totalling R$ 18,000.00) and "deverá avisar" (must give notice).
+- **Serious errors prevented, but not all.** The rules cut critical errors from 10 to 4. All four came from a template with blank fields: "Clique ou toque aqui para inserir o texto" (click or tap here to enter text) was accepted as a company name.
 
-A lição: regras escritas olhando os mesmos exemplos que medem o resultado inflam o resultado. Sem o conjunto reservado, este projeto anunciaria 99%.
+The lesson: rules written while looking at the same examples that measure the result inflate the result. Without the held-out set, this project would be claiming 99%.
 
-## Experimente
+## Your OpenAI key
 
-A [demo](https://contract-extractor-v1.streamlit.app/) é uma conversa guiada sobre quatro contratos fictícios, com leituras gravadas. Não precisa de chave nem tem custo. Para rodar no seu computador:
+The demo examples are recorded: they need no key and cost nothing. To read your own contract, the demo uses your key. A reading costs about US$ 0.006, on your account, and long contracts cost more.
+
+- **It is not stored.** The key and the contract stay in the memory of your session, on the demo server, and are gone when you reload the page. The key does not appear on screen, in the log or in the JSON. There are [tests](demo/test_demo.py) for this.
+- **It is never swapped.** A reading with your key only uses your key. If it fails, no other key takes its place.
+- **Create a key just for this,** with a [short expiry and a spending limit](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), and revoke it afterwards. If you would rather not send a key to someone else's server, run the project on your machine.
+
+Use only public or fictional contracts: the text goes to OpenAI.
+
+## Run it on your machine
+
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/igorazevedo3/contract-extractor.git
+cd contract-extractor
 uv sync --project demo --frozen
 uv run --project demo --frozen streamlit run demo/app.py
 ```
 
-O **Modo técnico** mostra a comparação de prompts, as etapas, as regras e o JSON. Para ler um contrato próprio, com a sua chave da OpenAI, veja o [modo local](docs/04-tela.md#dois-modos). Use só contratos públicos ou fictícios.
+The case page opens at http://localhost:8501 and the demo at http://localhost:8501/demo. To use a key kept in `.env` instead of typing it, see [local mode](docs/04-tela.md#dois-modos).
 
-## Como funciona
+## How it works
 
-1. O modelo propõe valores e cita trechos do contrato.
-2. Regras em código conferem se o trecho existe e sustenta o valor, além de CNPJ, datas e somas.
-3. Se algo não fecha, há uma única rodada de busca e correção.
-4. O que continua em dúvida vai para uma pessoa, em vez de ser completado.
+1. The model proposes values and quotes passages from the contract.
+2. Rules in code check that the passage exists and supports the value, and also check tax IDs, dates and sums.
+3. If something does not add up, there is a single round of search and correction.
+4. Whatever is still in doubt goes to a person instead of being filled in.
 
-O modelo é o `gpt-5.4-mini-2026-03-17`. Detalhes na [especificação](docs/especificacao.md) e nas [decisões](docs/decisoes.md).
+The model is `gpt-5.4-mini-2026-03-17`. Details are in the [specification](docs/especificacao.md) and the [decision log](docs/decisoes.md), both in Portuguese.
 
-## Como conferir
+## Check it yourself
 
-Sem chave e sem custo, a partir das respostas gravadas:
+No key and no cost, using the recorded responses:
 
 ```bash
 uv sync --frozen
@@ -57,16 +78,43 @@ uv run --offline --no-sync python -m evals.rodar resumo-03b3
 uv run --offline --no-sync python -m evals.lancamento resumo
 ```
 
-O último comando termina com código 1 porque o candidato foi reprovado. O [relatório de avaliação](evals/README.md) traz os resultados por campo e as campanhas anteriores.
+The last command exits with code 1 because the candidate failed. The [evaluation report](evals/README.md), in Portuguese, has per-field results and the earlier campaigns.
 
-## Limitações
+## Extract other fields
 
-- A amostra é pequena, e as duas leituras do mesmo contrato não são independentes. Onde só três ou quatro contratos trazem um campo, um erro já fica abaixo do limite de 80%.
-- Seis dos oito contratos inéditos são sintéticos. Os outros dois são trechos de minutas públicas com campos em branco.
-- Os contratos inéditos ficaram fora do repositório até o teste, mas na mesma máquina do desenvolvimento. O isolamento foi por regra, não por bloqueio de acesso.
-- Agora que foram abertos, não servem para um novo teste final.
-- Não há OCR, e a saída não é parecer jurídico.
+Another type of contract needs code changes, not just a new file:
 
-## Licença
+| What | Where |
+|---|---|
+| Fields and alerts | `extrator/schema.py` |
+| Instructions and examples for the LLM | `extrator/pipeline.py`, `extrator/prompts.py` and `evals/exemplos/` |
+| Rules that check each field | `extrator/validacao.py` and `extrator/precos.py`. This is the biggest change |
+| Names, questions and examples in the demo | `demo/conversa.py` and `demo/revisao.py` |
+| Contracts with known answers | `evals/dev/`. Without them, you cannot tell if it works |
 
-Código sob [MIT](LICENSE). Os trechos públicos em `evals/dev` (D10 a D12) e `evals/reservado` (H07 e H08) mantêm as condições de origem, descritas no JSON de cada um.
+The extractor is locked by hash, so that the published scores can be recalculated. If you change any file in `extrator/`, the tests that recalculate the campaigns fail. In your copy, that is expected: run your own evaluation and replace the results.
+
+## Change the branding
+
+| What | Where |
+|---|---|
+| Name, signature and links | `demo/marca.py` |
+| Colors and fonts | `demo/.streamlit/config.toml`, the top of `demo/case.css` and the style in `demo/leitor.py` |
+| Logo | `demo/logo-iamv.png` |
+| Text on the case page | `demo/textos_case.py` |
+
+## Limitations
+
+- The sample is small, and two readings of the same contract are not independent. Where only three or four contracts contain a field, one error is already below the 80% limit.
+- Six of the eight unseen contracts are synthetic. The other two are excerpts from public templates with blank fields.
+- The unseen contracts stayed outside the repository until the test, but on the same machine used for development. They were isolated by rule, not by access control.
+- Now that they have been opened, they cannot serve as a new final test.
+- There is no OCR, and the output is not legal advice.
+
+## License
+
+Code under [MIT](LICENSE). The public excerpts in `evals/dev` (D10 to D12) and `evals/reservado` (H07 and H08) keep their original terms, described in each JSON file.
+
+The IAMV Consulting name and logo are not covered by the license: replace them in your copy.
+
+Made by [Igor Vaz](https://www.linkedin.com/in/igor-vaz/) · [IAMV Consulting](https://lp.iamv-consulting.com.br/).
