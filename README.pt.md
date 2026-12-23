@@ -109,6 +109,10 @@ O extrator está travado por hash, para que as notas publicadas possam ser recal
 - Agora que foram abertos, não servem para um novo teste final.
 - Não há OCR, e a saída não é parecer jurídico.
 
+## Contribuir
+
+Forks e pull requests são bem-vindos: veja o [CONTRIBUTING.md](CONTRIBUTING.md#como-contribuir). Para avisar de um problema de segurança em particular, veja o [SECURITY.md](SECURITY.md#segurança).
+
 ## Licença
 
 Código sob [MIT](LICENSE). Os trechos públicos em `evals/dev` (D10 a D12) e `evals/reservado` (H07 e H08) mantêm as condições de origem, descritas no JSON de cada um.

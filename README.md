@@ -111,6 +111,10 @@ The extractor is locked by hash, so that the published scores can be recalculate
 - Now that they have been opened, they cannot serve as a new final test.
 - There is no OCR, and the output is not legal advice.
 
+## Contributing
+
+Forks and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in private, see [SECURITY.md](SECURITY.md).
+
 ## License
 
 Code under [MIT](LICENSE). The public excerpts in `evals/dev` (D10 to D12) and `evals/reservado` (H07 and H08) keep their original terms, described in each JSON file.

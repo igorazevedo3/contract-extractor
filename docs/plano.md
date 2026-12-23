@@ -27,7 +27,7 @@
 | 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Done |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Done, reprovado em H |
-| 06 | `wave/06-lp-chave` | Apresentação do case e leitura com a chave do visitante | 05 | In progress |
+| 06 | `wave/06-lp-chave` | Apresentação do case e leitura com a chave do visitante | 05 | Done |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
 
