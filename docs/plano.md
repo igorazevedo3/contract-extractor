@@ -26,7 +26,7 @@
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
 | 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Done |
-| 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | In progress |
+| 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Done, reprovado em H |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
 
@@ -168,6 +168,8 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 - [x] **Igor:** decidir sobre o campo objeto, a licença e os critérios acima.
 - [x] Escrever `tests/test_lancamento.py` antes de `evals/lancamento.py`, com um pacote fictício no lugar de H.
-- [ ] Registrar o commit congelado e obter o CI verde. Só então **Igor** coloca H em uma pasta fora do repositório e autoriza a campanha.
-- [ ] Rodar a campanha, arquivar `final.json` e H, e escrever os dois README.
+- [x] Registrar o commit congelado e obter o CI verde. Só então **Igor** coloca H em uma pasta fora do repositório e autoriza a campanha.
+- [x] Rodar a campanha, arquivar `final.json` e H, e escrever os dois README.
+**Resultado (23/12/2026):** [reprovado](../evals/README.md). 48 execuções, US$ 0,30163725, acumulado de US$ 1,3277. O extrator não é lançado como aprovado. Igor decidiu publicar o projeto com a reprovação em destaque.
+
 - [ ] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.

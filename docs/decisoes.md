@@ -125,3 +125,15 @@ A campanha terminou sem falhas de API, portanto as novas tentativas não foram a
 **Resultado:** [few-shot aprovado nas duas repetições](../evals/README.md). Zero-shot também passou, com custo médio maior. CoT foi reprovado por confirmar um título de cláusula como objeto em D10.
 
 **Risco registrado, sem correção:** o validador aceita como objeto qualquer texto literal do documento. Corrigir agora mudaria o candidato aprovado e exigiria nova campanha. A decisão precisa ser tomada antes de abrir H.
+
+## Onda 05 — avaliação final · 23/12/2026 · código `5d4b93d`
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Encerrar como reprovado e publicar o resultado | Corrigir as regras e medir de novo em H | H só vale uma vez. Ajustar agora repetiria o erro que o teste revelou. |
+| Manter os limites | Relativizar por causa da amostra pequena | Foram definidos antes dos resultados. |
+| Publicar H com o resultado | Mantê-lo privado | Permite recalcular as notas. Igor autorizou. |
+
+**Resultado:** [reprovado nas duas repetições](../evals/README.md). As regras recusaram respostas certas do modelo por não conhecerem a redação.
+
+**O que faríamos diferente:** reservar parte dos casos de desenvolvimento para conferir cada regra nova, e preferir checagens gerais (o trecho existe, o valor está nele) a listas de expressões. São hipóteses, ainda não testadas.
