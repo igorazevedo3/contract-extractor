@@ -102,7 +102,9 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Primeiro lote, pausado na execução 12/72:** D06, CoT, repetição 1. Telemetria de busca incompleta. [Registro da ocorrência](decisoes.md). O lote fica encerrado e preservado em `dev-03b.json`; seu recálculo é feito no commit `c027786`.
 
-**Retomada aprovada por Igor (23/12/2026), somente offline:** [novas tentativas](especificacao.md#lançamento-todos-os-critérios-precisam-passar) para falhas transitórias, registro do tipo de erro, reserva de US$ 0,01 por cobrança desconhecida e correção de citações com reticências. O novo lote usa `evals/resultados/dev-03b2.json` e a mesma matriz de 72 combinações. Parte de US$ 0,3406348 acumulados, já com a reserva da busca de D06, e mantém a pausa em US$ 1,00. Estimativa: US$ 0,28. **A execução paga ainda precisa de autorização.** AC05 e AC06 permanecem abertos.
+**Retomada aprovada por Igor (23/12/2026), somente offline:** [novas tentativas](especificacao.md#lançamento-todos-os-critérios-precisam-passar) para falhas transitórias, registro do tipo de erro, reserva de US$ 0,01 por cobrança desconhecida e correção de citações com reticências. O novo lote usa `evals/resultados/dev-03b2.json` e a mesma matriz de 72 combinações. Parte de US$ 0,3406348 acumulados, já com a reserva da busca de D06, e mantém a pausa em US$ 1,00. Estimativa: US$ 0,28.
+
+**Resultado (23/12/2026):** Igor autorizou a execução paga. [Campanha completa, sem candidato](../evals/README.md): 72 execuções, US$ 0,3525333, acumulado de US$ 0,6931681. Erros críticos caíram de 14 para 0 e pagamento subiu de 2/42 para 42/42. Few-shot e CoT passaram em uma repetição cada. AC05 e AC06 cumpridos; a Onda 04 segue bloqueada por falta de candidato. **Decisão pendente de Igor:** corrigir CNPJ e periodicidade e autorizar nova campanha, que exigiria rever a pausa de US$ 1,00.
 
 **Sequência:** testes de regressão → ajustes comuns → verificação de isolamento e orçamento → campanha autorizada → relatório pareado. A melhoria observada em D orienta o desenvolvimento; a avaliação de generalização continua reservada para H na Onda 05.
 

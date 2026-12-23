@@ -105,3 +105,11 @@ git worktree add --detach /tmp/lote-03b c027786
 (cd /tmp/lote-03b && uv sync --frozen && uv run --offline --no-sync python -m evals.rodar resumo-03b)
 git worktree remove /tmp/lote-03b
 ```
+
+### Novo lote · 23/12/2026 · código `cd48530`
+
+A campanha terminou sem falhas de API, portanto as novas tentativas não foram acionadas. [Nenhum candidato](../evals/README.md). O custo ficou 25% acima da estimativa de US$ 0,28 porque houve 38 rodadas de correção, contra 28 na Onda 03; a estimativa partia de poucas combinações do lote interrompido.
+
+**O que o reprocessamento anterior não previu:** ele usou propostas do prompt antigo. Com o prompt novo, o modelo pontuou CNPJs em 7 execuções, contra 3 na Onda 03, e o validador rejeita esse formato. Não está demonstrado que o prompt causou o aumento. Lição: o replay offline testa as regras, não o comportamento do modelo sob outro prompt.
+
+**Não alteramos o extrator depois da campanha**, para manter o artefato recalculável e deixar a escolha do próximo passo com Igor.
