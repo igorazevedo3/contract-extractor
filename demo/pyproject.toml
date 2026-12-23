@@ -1,0 +1,13 @@
+[project]
+name = "demo-extrator-contratos"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+# As três primeiras repetem as versões do lock da raiz, que mede o candidato.
+dependencies = ["openai==2.54.0", "pydantic==2.14.4", "pypdf==7.4.2", "streamlit==1.69.0"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+addopts = "-p no:cacheprovider"
