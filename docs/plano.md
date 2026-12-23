@@ -141,7 +141,7 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 ### 05 — Avaliação reservada e publicação
 
-**Objetivo obrigatório:** medir uma única vez, em contratos inéditos, se o candidato few-shot pode ser lançado. Publicar o resultado, seja qual for. **Critérios propostos, anteriores ao código.**
+**Objetivo obrigatório:** medir uma única vez, em contratos inéditos, se o candidato few-shot pode ser lançado. Publicar o resultado, seja qual for. **Critérios aprovados por Igor em 23/12/2026, antes do código.**
 
 | ID | Critério de aceite antes da implementação | Verificação |
 |---|---|---|
@@ -160,10 +160,14 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 **Se reprovar:** registrar as falhas e não lançar o extrator como aprovado. H deixa de ser inédito; uma nova tentativa exige outro conjunto reservado.
 
+**Decisões de Igor (23/12/2026):** manter o candidato sem corrigir o campo objeto, com o risco aceito para H. Licença MIT para o código; os excertos da AGU (D10–D12) e os eventuais excertos públicos de H mantêm a licença de origem.
+
+**Falhas durante a campanha:** depois das novas tentativas já previstas, uma execução que falha conta como falha e reprova o lançamento. O programa para em seguida, e a retomada segue da próxima combinação. Uma chamada interrompida no meio não é reenviada: exige decisão na PR.
+
 **Fora do escopo:** ajustar prompts, regras ou limites depois de abrir H.
 
-- [ ] **Igor:** decidir sobre o campo objeto, a licença e os critérios acima.
-- [ ] Escrever `tests/test_lancamento.py` antes de `evals/lancamento.py`, com um pacote fictício no lugar de H.
+- [x] **Igor:** decidir sobre o campo objeto, a licença e os critérios acima.
+- [x] Escrever `tests/test_lancamento.py` antes de `evals/lancamento.py`, com um pacote fictício no lugar de H.
 - [ ] Registrar o commit congelado e obter o CI verde. Só então **Igor** coloca H em uma pasta fora do repositório e autoriza a campanha.
 - [ ] Rodar a campanha, arquivar `final.json` e H, e escrever os dois README.
 - [ ] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.
