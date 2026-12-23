@@ -23,12 +23,16 @@ RAIZ = Path(__file__).resolve().parent
 PUBLICADO = RAIZ / 'resultados/dev.json'
 DESTINO = PUBLICADO
 SHA_ORIGINAL = 'b637ac1b4589d41ddf4fbf5e03d2fd57c0862fe4ab46a68398635d438597e9b3'
-# Lote parado em D06. Recalcular só no commit c027786; aqui entra apenas o gasto.
-INTERROMPIDO = RAIZ / 'resultados/dev-03b.json'
-SHA_INTERROMPIDO = 'ef405145f27baa1f13d78e04a148a5d3841758be22934ebdd05a261a3ddbfbf1'
+# Lotes encerrados da 03B: aqui entra só o gasto. Para recalcular, usar o commit
+# de cada um: c027786 (interrompido em D06) e 34b4042 (completo, sem candidato).
+ANTERIORES = {
+    'dev-03b.json': 'ef405145f27baa1f13d78e04a148a5d3841758be22934ebdd05a261a3ddbfbf1',
+    'dev-03b2.json': '92db6f423bbc2cd8b4cf4659aac461afd3b914285cce4e376a673a2b733926a2',
+}
 MANIFESTO = 'b829f1edffa22eb8b8ba269d8d401150cb44cdfa3c98131dedd04fbe61ba6628'
 SEMENTE = 20260317
 LIMITE = 1.0
+LIMITE_03B = 1.5  # Acumulado de todas as campanhas, aprovado por Igor em 23/12/2026.
 RESERVA = .01  # Por tentativa sem custo informado. Entra na pausa, não na métrica.
 
 
@@ -83,7 +87,7 @@ def preparar():
 
 
 def _destino(config):
-    return DESTINO.with_name('dev-03b2.json') if 'original_sha256' in config else DESTINO
+    return DESTINO.with_name('dev-03b3.json') if 'original_sha256' in config else DESTINO
 
 
 def _digest(a):
@@ -92,7 +96,8 @@ def _digest(a):
 
 def salvar(artefato, diretorio):
     destino = _destino(artefato['config'])
-    if destino.is_symlink() or destino.resolve() in (PUBLICADO.resolve(), INTERROMPIDO.resolve()):
+    protegidos = [PUBLICADO, *map(PUBLICADO.with_name, ANTERIORES)]
+    if destino.is_symlink() or destino.resolve() in [p.resolve() for p in protegidos]:
         raise ValueError('Destino protegido')
     if destino != DESTINO:
         artefato = dict(artefato, sha256=_digest(artefato))
@@ -165,10 +170,11 @@ def _reserva(linhas):
 
 
 def _config_nova(config, original):
-    parado = json.loads(_conferir(INTERROMPIDO, SHA_INTERROMPIDO))
-    custos = [e['custo_usd'] for l in parado['execucoes'] for e in l['execucao']['eventos']]
-    gasto = sum(RESERVA if c is None else c for c in custos)
-    return dict(config, original_sha256=SHA_ORIGINAL, interrompido_sha256=SHA_INTERROMPIDO,
+    lotes = [json.loads(_conferir(PUBLICADO.with_name(n), h)) for n, h in ANTERIORES.items()]
+    # O lote de D06 é anterior ao registro de falhas: a busca sem custo entra como reserva.
+    custos = [e['custo_usd'] for a in lotes for l in a['execucoes'] for e in l['execucao']['eventos']]
+    gasto = sum(RESERVA if c is None else c for c in custos) + _reserva(lotes[-1]['execucoes'])
+    return dict(config, original_sha256=SHA_ORIGINAL, anteriores_sha256=ANTERIORES, limite_usd=LIMITE_03B,
                 gasto_anterior_usd=_somar(original['resumo']['gasto_usd'], gasto),
                 tentativas=dict(maximo=len(ESPERAS) + 1, esperas_s=list(ESPERAS), reserva_usd=RESERVA))
 
@@ -186,7 +192,7 @@ def executar(diretorio, config, casos, ordem, prompts, *, pareada=False):
     while True:
         reserva = _reserva(linhas)
         gasto = _somar(previo + reserva, a['resumo']['gasto_usd'])
-        if gasto is None or gasto >= LIMITE:
+        if gasto is None or gasto >= config['limite_usd']:
             print('Pausa: telemetria incompleta ou limite atingido. Solicitar decisão na PR.')
             return 2
         if len(linhas) == len(ordem):
@@ -233,14 +239,14 @@ def comparar(original, nova):
         pares.append(par)
     v1, v2 = original['resumo'], nova['resumo']
     reserva = _reserva(nova['execucoes'])
-    # O acumulado inclui o lote interrompido e as reservas por cobrança desconhecida.
+    # O acumulado inclui os lotes anteriores e as reservas por cobrança desconhecida.
     return dict(original=v1, nova=v2, pares=pares, reserva_usd=reserva,
                 acumulado_usd=_somar(nova['config']['gasto_anterior_usd'] + reserva, v2['gasto_usd']))
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    modos = ('dev', 'resumo', 'dev-03b2', 'resumo-03b2', 'comparar')
+    modos = ('dev', 'resumo', 'dev-03b3', 'resumo-03b3', 'comparar')
     if len(args) != 1 or args[0] not in modos:
         print('Uso: python -m evals.rodar ' + '|'.join(modos), file=sys.stderr)
         return 2
@@ -262,7 +268,7 @@ def main(argv=None):
             if modo == 'resumo':
                 print(json.dumps(a['resumo'], ensure_ascii=False))
                 return 0
-        if modo in ('resumo-03b2', 'comparar'):
+        if modo in ('resumo-03b3', 'comparar'):
             original = _original(config, casos, ordem)
             nova = carregar(_config_nova(config, original), casos, ordem, somente_leitura=True)
             resultado = comparar(original, nova) if modo == 'comparar' else nova['resumo']
@@ -272,7 +278,7 @@ def main(argv=None):
         fd = os.open(DESTINO.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return executar(fd, config, casos, ordem, prompts, pareada=modo == 'dev-03b2')
+            return executar(fd, config, casos, ordem, prompts, pareada=modo == 'dev-03b3')
         finally:
             os.close(fd)
     except (OSError, ValueError, KeyError, TypeError) as erro:
