@@ -1,0 +1,64 @@
+{
+  "id": "H05",
+  "origem": "sintetico",
+  "familia": "custódia de arquivo",
+  "fonte": "Composição original para H, sem minuta externa",
+  "permissao": "Uso e adaptação no experimento privado de Igor",
+  "campos": {
+    "contratante": "Cobre de Maré Ltda.",
+    "contratada": "Acervo Lírio Azul S.A.",
+    "cnpj_contratante": "99876009000128",
+    "cnpj_contratada": "99876010000152",
+    "objeto": "guarda de caixas de documentos",
+    "inicio": "2028-01-01",
+    "fim": "2029-12-31",
+    "valor_parcela_centavos": 900000,
+    "valor_total_centavos": 1800000,
+    "periodicidade": "anual",
+    "pagamento": "no primeiro dia útil de cada ano de vigência"
+  },
+  "evidencias": {
+    "contratante": [
+      "Cobre de Maré Ltda."
+    ],
+    "contratada": [
+      "Acervo Lírio Azul S.A."
+    ],
+    "cnpj_contratante": [
+      "99.876.009/0001-28"
+    ],
+    "cnpj_contratada": [
+      "99.876.010/0001-52"
+    ],
+    "objeto": [
+      "guarda de caixas de documentos"
+    ],
+    "inicio": [
+      "01/01/2028"
+    ],
+    "fim": [
+      "31/12/2029"
+    ],
+    "valor_parcela_centavos": [
+      "R$ 9.000,00"
+    ],
+    "valor_total_centavos": [
+      "R$ 18.000,00"
+    ],
+    "periodicidade": [
+      "anuais"
+    ],
+    "pagamento": [
+      "no primeiro dia útil de cada ano de vigência"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {
+    "multa": [
+      "O extravio de caixa acarretará multa de R$ 600,00 por unidade."
+    ],
+    "renovacao_automatica": [
+      "Na ausência de oposição o pacto se renovará automaticamente por dois anos."
+    ]
+  }
+}
