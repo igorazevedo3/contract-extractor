@@ -1,46 +1,21 @@
-# Onda 04 — esboço da tela
+# Onda 04 — tela da demo
 
-**Proposta para aprovação de Igor, anterior ao código.** O exemplo é D03: o contrato traz dois preços mensais em conflito.
+**Aprovada por Igor em 23/12/2026**, a partir de um protótipo navegável. É uma conversa guiada, com o contrato ao lado.
 
-```text
-┌────────────────────────────────────────────────────────────────────────────────┐
-│ Extrator de contratos                                                          │
-│ Resultado gravado de uma execução real. Nenhuma chamada à IA é feita aqui.     │
-│ Exemplo: [ D03 · Serviços de rede, preço em conflito ▾ ]   [Restaurar exemplo] │
-│ ⚠ Revisar · 1 pendência                                                        │
-├───────────────────────────────────────┬────────────────────────────────────────┤
-│ CONTRATO                              │ FICHA                                  │
-│                                       │                                        │
-│ ¶2  Quadro comercial                  │ Pendências                             │
-│ Tomadora: Cerâmica Lago de Giz...     │ ┌────────────────────────────────────┐ │
-│ Mensalidade integral por todos os     │ │ Valor da parcela                   │ │
-│ enlaces: ▓R$ 1.480,00▓                │ │ Conflito entre preços explícitos   │ │
-│                                       │ │ ( ) R$ 1.480,00 · ¶2               │ │
-│ ¶4  II. Durante toda a vigência, o    │ │ ( ) R$ 1.840,00 · ¶4               │ │
-│ preço mensal integral por todos os    │ │ ( ) Outro valor, com trecho        │ │
-│ enlaces é de ▓R$ 1.840,00▓            │ │ (•) Manter pendente                │ │
-│                                       │ │ [Aplicar e revalidar]              │ │
-│                                       │ └────────────────────────────────────┘ │
-│                                       │ Confirmados                            │
-│                                       │ Contratante  Cerâmica Lago de...   ¶2  │
-│                                       │ Início       01/07/2026            ¶2  │
-│                                       │ Pagamento    em 15 dias corridos.. ¶4  │
-│                                       │ Não encontrados: valor total           │
-│                                       │ Alertas: nenhum                        │
-├───────────────────────────────────────┴────────────────────────────────────────┤
-│ [Baixar JSON]     ▸ Ver JSON     ▸ Custo e tempo da execução gravada           │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
+## Para quem
+
+Recrutador, gestor ou fundador, sem conhecimento técnico, em uma visita de um ou dois minutos. Quem é técnico liga o **Modo técnico**, desligado por padrão.
 
 ## Como funciona
 
-1. O visitante escolhe um exemplo. A tela abre na pendência, que é o que exige decisão.
-2. Os trechos citados pela ficha aparecem marcados no contrato, com parágrafo ou página.
-3. A pessoa escolhe um candidato, informa outro valor com trecho ou mantém a dúvida.
-4. **Aplicar e revalidar** roda as mesmas regras do extrator. Valor sem apoio no trecho é recusado, com o motivo.
-5. O JSON baixado traz a ficha revisada e lista o que a pessoa mudou. A gravação original não muda.
+1. A pessoa escolhe um contrato pela situação, sem ver códigos internos.
+2. O assistente resume quem, o quê, prazo e valor. **Onde está** marca a frase no contrato.
+3. Se há preços em conflito, ele pergunta qual vale e mostra a frase de cada um. "Ainda não sei" deixa em aberto.
+4. Perguntas prontas cobrem riscos, custo, prazo, confiança e resumo. Não há campo de conversa livre, porque a demo não chama a IA.
+5. **Corrigir algo** pede a frase do contrato e o valor. As regras do extrator decidem: sem apoio na frase, a correção é recusada com o motivo.
+6. **Desfazer alterações** volta à leitura original. A gravação nunca muda.
 
-Campos confirmados também podem ser corrigidos, em um bloco recolhido.
+O modo técnico acrescenta comparação de prompts, etapas com custo e tempo, regras de validação e JSON.
 
 ## Dois modos
 
@@ -49,15 +24,29 @@ Campos confirmados também podem ser corrigidos, em um bloco recolhido.
 | Como abre | Padrão | Só com `DEMO_LOCAL=1` |
 | Entrada | Quatro exemplos gravados | Exemplos, texto colado ou PDF |
 | Chamadas à OpenAI | Nunca | Uma extração por clique, com few-shot e chave própria |
-| Custo | Zero | Cerca de US$ 0,003 por contrato, exibido na tela |
+| Custo | Zero | Cerca de US$ 0,003 por contrato, exibido na conversa |
 
-## Exemplos propostos
+```bash
+uv sync --project demo --frozen
+uv run --project demo --frozen streamlit run demo/app.py
+DEMO_LOCAL=1 uv run --project demo --frozen --env-file .env streamlit run demo/app.py
+```
 
-| Caso | O que mostra |
-|---|---|
-| D01 | Ficha completa, distingue parcela de total |
-| D03 | Conflito de preço que só uma pessoa resolve |
-| D06 | Orçamento ainda por definir: o extrator se abstém |
-| D09 | PDF, com os três tipos de alerta |
+O primeiro comando prepara o ambiente, o segundo abre a demo pública e o terceiro abre o modo local.
 
-Todos são sintéticos. D10–D12 ficam fora por serem citações da AGU com restrição de adaptação. As fichas vêm da [campanha já registrada](../evals/resultados/dev-03b3.json), few-shot, repetição 1, sem novo gasto.
+## Exemplos
+
+| Caso | Na tela | O que mostra |
+|---|---|---|
+| D03 | Dois preços no mesmo contrato | Conflito que só uma pessoa resolve |
+| D01 | Um contrato sem dúvidas | Ficha completa, distingue parcela de total |
+| D06 | Preço que ainda não existe | O extrator se abstém em vez de supor |
+| D09 | PDF com três riscos | Multa, renovação automática e rescisão com aviso |
+
+Todos são sintéticos. D10–D12 ficam fora por serem citações da AGU com restrição de adaptação. As leituras vêm da [campanha já registrada](../evals/resultados/dev-03b3.json), few-shot, repetição 1, com o hash conferido ao abrir.
+
+## Limites conhecidos
+
+- A correção cobre os 11 campos. Uma dúvida sobre risco aparece na conversa, mas não pode ser resolvida na tela.
+- Dois preços conflitantes dentro do mesmo parágrafo continuam em dúvida, porque a regra confere o parágrafo inteiro.
+- No celular, o contrato fica abaixo da conversa.

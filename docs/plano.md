@@ -114,27 +114,30 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 ### 04 — Demo e revisão humana
 
-**Objetivo obrigatório:** permitir que alguém confira a ficha contra o contrato, resolva pendências e baixe o JSON, sem chave e sem alterar o resultado medido. [Esboço da tela](04-tela.md).
+**Objetivo obrigatório:** permitir que alguém confira a ficha contra o contrato, resolva dúvidas e baixe o resultado, sem chave e sem alterar o que foi medido. O padrão atende quem não é técnico; o modo técnico mostra como funciona. [Tela aprovada](04-tela.md).
 
 | ID | Critério de aceite antes da implementação | Verificação |
 |---|---|---|
-| AC01 | O modo público é o padrão, funciona sem chave e não oferece upload nem texto livre para extração. | Teste que falha em qualquer chamada de rede, inclusive com `OPENAI_API_KEY` presente. |
+| AC01 | O modo público é o padrão, funciona sem chave e não oferece upload nem conversa livre. Texto só no formulário de correção. | Teste que falha em qualquer chamada de rede, inclusive com `OPENAI_API_KEY` presente. |
 | AC02 | Mostrar gravações reais do candidato few-shot em D01, D03, D06 e D09, identificadas como gravações. | Conferir o hash de `dev-03b3.json` e do documento antes de exibir. |
-| AC03 | Exibir contrato e ficha lado a lado, com trechos destacados, página ou parágrafo, pendências e alertas. | Testar D09 em PDF, trecho repetido e texto com HTML, que deve aparecer como texto. |
+| AC03 | Conversa guiada ao lado do contrato, com trechos destacados, dúvidas e riscos em linguagem comum. | Testar D09 em PDF, trecho repetido e texto com HTML, que deve aparecer como texto. |
 | AC04 | Corrigir com evidência ou manter pendente, revalidando com as regras do extrator. Conferir de novo datas invertidas e soma de parcelas. | Resolver D03 escolhendo cada preço. Recusar valor sem trecho, trecho inexistente e valor divergente. |
-| AC05 | Exportar a ficha revisada com a lista de alterações humanas. Restaurar o exemplo. | JSON válido no schema; gravação idêntica byte a byte depois da revisão. |
+| AC05 | Baixar o resumo em texto e, no modo técnico, a ficha em JSON com a lista de alterações humanas. Desfazer alterações. | Ficha válida no schema; gravação idêntica byte a byte depois da revisão. |
 | AC06 | Modo local, ativado por `DEMO_LOCAL=1`, aceita PDF e texto, usa few-shot e mostra custo ou erro. | Transporte simulado: sucesso, PDF ilegível antes da API e falha da API. Um clique gera uma extração. |
 | AC07 | O candidato aprovado não muda. | Nenhuma alteração em `extrator/`, `evals/` ou `uv.lock` da raiz. `resumo-03b3` reproduz few-shot. Versões de `openai`, `pydantic` e `pypdf` iguais nos dois locks. |
+| AC08 | Modo técnico, desligado por padrão: comparação de prompts, etapas com custo, regras e JSON com evidências. | Ligar e desligar sem perder a revisão. No modo local, sem comparação, que não existe para contrato novo. |
 
-**Isolamento da demo.** O hash da campanha inclui o `uv.lock` da raiz: adicionar o Streamlit ali bloquearia o recálculo e mudaria o ambiente do candidato antes de H. Proposta: `demo/app.py` com `demo/pyproject.toml` e `demo/uv.lock` próprios, em vez de `app.py` na raiz. O Community Cloud [procura dependências primeiro na pasta do arquivo de entrada](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies). `./scripts/verify.sh` e o CI passam a rodar os dois ambientes.
+**Isolamento da demo.** O hash da campanha inclui o `uv.lock` da raiz: adicionar o Streamlit ali bloquearia o recálculo e mudaria o ambiente do candidato antes de H. A demo fica em `demo/app.py` com `demo/pyproject.toml` e `demo/uv.lock` próprios, em vez de `app.py` na raiz. O Community Cloud [procura dependências primeiro na pasta do arquivo de entrada](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies). `./scripts/verify.sh` e o CI passam a rodar os dois ambientes.
 
-**Dependência nova:** Streamlit, já escolhido na [stack](03-stack.md), só no ambiente da demo. A instalação aguarda confirmação de Igor.
+**Dependência nova:** Streamlit, já escolhido na [stack](03-stack.md), versão 1.69.0, só no ambiente da demo. Aprovado por Igor em 23/12/2026.
+
+**Decisão sobre o campo objeto (Igor, 23/12/2026):** manter o candidato. O validador confere se o texto existe no contrato, não se ele descreve o serviço, e poderia confirmar um título de cláusula. O few-shot não cometeu esse erro em nenhuma campanha. O risco segue aberto para H.
 
 **Fora do escopo:** publicar, tornar o repositório público, abrir H, mudar prompts ou regras do extrator.
 
-- [ ] **Igor:** aprovar o esboço, a dependência e a decisão sobre o campo objeto na PR.
-- [ ] Escrever `demo/test_demo.py` antes da implementação. Criar `demo/app.py` e a revisão reutilizando `validar`.
-- [ ] **Igor:** abrir a demo sem chave, revisar D03 e baixar o JSON. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
+- [x] **Igor:** aprovar a tela, a dependência e a decisão sobre o campo objeto.
+- [x] Escrever `demo/test_demo.py` antes da implementação. Criar `demo/app.py` e a revisão reutilizando `validar`.
+- [ ] **Igor:** abrir a demo sem chave, resolver o contrato com dois preços e baixar o resumo. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
 
 ### 05 — Avaliação reservada e publicação
 
