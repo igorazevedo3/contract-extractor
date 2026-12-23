@@ -1,5 +1,7 @@
 # Handoff · PR #4 · Onda 03B — melhorias orientadas pelos erros em D
 
+> **Registro histórico de 22/12/2026.** Igor decidiu a continuidade em 23/12/2026. O estado atual está no [plano](plano.md) e em [decisões](decisoes.md). Os comandos `dev-03b` e `resumo-03b` abaixo só funcionam no commit `c027786`; o novo lote usa `dev-03b2` (pago) e `resumo-03b2`.
+
 **22/12/2026 · Pausada por telemetria incompleta.** A [PR #4](https://github.com/igorazevedo3/contract-extractor/pull/4) está em rascunho. O próximo agente deve verificar a [decisão pendente de Igor](https://github.com/igorazevedo3/contract-extractor/pull/4#issuecomment-7955529623) e reproduzir o estado offline. **Não iniciar chamadas pagas, repetir D06, liberar H ou fazer merge.** A autorização anterior cobria uma matriz e a pausa já ocorreu.
 
 ## 1. Onde retomar
