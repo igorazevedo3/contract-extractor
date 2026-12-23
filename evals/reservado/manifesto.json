@@ -1,0 +1,111 @@
+{
+  "particao": "H",
+  "guia": "REVISAO.md",
+  "sha256_guia": "a1b837dc980805cd93d17b01232d82c8d00bbbba5ebf8fd016057f1b9b9fe113",
+  "casos": [
+    {
+      "id": "H01",
+      "origem": "sintetico",
+      "familia": "posto de suporte remoto",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "pdf",
+      "documento": "H01.pdf",
+      "gabarito": "H01.json",
+      "sha256_documento": "88be2b504e50008da20868993c1dfc9f43c228b0460859724985adcedcdeaa01",
+      "sha256_gabarito": "3fd40e44b2fc3b36902f90d60c2a3d5f02a7a364e5dc8a6085f358fd2ec61e3f"
+    },
+    {
+      "id": "H02",
+      "origem": "sintetico",
+      "familia": "encomenda cartográfica",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H02.txt",
+      "gabarito": "H02.json",
+      "sha256_documento": "f60a0374daba42e0788e466407195ee6a0905cee049bb610faa10307f4c062ae",
+      "sha256_gabarito": "a9e89cd10784901b86a75347f1c9636f98c3acdd1bf3e879798d630095d12f28"
+    },
+    {
+      "id": "H03",
+      "origem": "sintetico",
+      "familia": "calibração itinerante",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H03.txt",
+      "gabarito": "H03.json",
+      "sha256_documento": "cb1cc87429c2c86a4a8cf8e697bbf8d19e5ad5ee25740347f23eb87bac6e56bd",
+      "sha256_gabarito": "f3697076735cef136f126764ad0f41bb307cce0bd85ae82a5f679bedd3b15cad"
+    },
+    {
+      "id": "H04",
+      "origem": "sintetico",
+      "familia": "projeto de sonorização",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H04.txt",
+      "gabarito": "H04.json",
+      "sha256_documento": "1fc8defb36c1447ca48c30deb50683168e2ee7f7bb472ada2d469f88f28ed8f8",
+      "sha256_gabarito": "88c2c9e8e638a8cd4551e8246f818743bcf629a9e15960b32c62d7ef6efb3b41"
+    },
+    {
+      "id": "H05",
+      "origem": "sintetico",
+      "familia": "custódia de arquivo",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H05.txt",
+      "gabarito": "H05.json",
+      "sha256_documento": "1cf94c739d9bdf27bf793c02e7561684aad5d0085faf9d90b4306eb6d2975af5",
+      "sha256_gabarito": "06bd54dad503bdaed21843d27a848918da1fcf9258187ed6ae693c24a4cf0992"
+    },
+    {
+      "id": "H06",
+      "origem": "sintetico",
+      "familia": "rota interna",
+      "fonte": "Composição original para H, sem minuta externa",
+      "permissao": "Uso e adaptação no experimento privado de Igor",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H06.txt",
+      "gabarito": "H06.json",
+      "sha256_documento": "b1fd1c64f7d54f909d2c7df6ba3e53b32331d6854982a2b8d718e29bd94ee71e",
+      "sha256_gabarito": "b8b232dc9fbb23357548add082f9e34723ead4cc6a4b7edf311d80191639e500"
+    },
+    {
+      "id": "H07",
+      "origem": "publico",
+      "familia": "SANEPAR DIN/DC/DO 003/2026 anexo IV",
+      "fonte": "https://www.sanepar.com.br/sites/default/files/media/files/EDITAL%20DE%20CREDENCIAMENTO%20RES%C3%8DDUOS%20ORG%C3%82NICOS%20N%C2%BA%20003_2026.pdf",
+      "permissao": "Lei 9.610/1998, art. 8º, IV (texto de ato oficial, anexo de edital; exclusão legal, não licença do portal): https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H07.txt",
+      "gabarito": "H07.json",
+      "sha256_documento": "1224b9cb2120f840037d3b3d96ce1fb25d648e17b5521ec296bacbbc1e820400",
+      "sha256_gabarito": "4f5316539642d285903f15075c2a4ad9f944707f8945576debeb788881ab62c2"
+    },
+    {
+      "id": "H08",
+      "origem": "publico",
+      "familia": "CASAN GCO limpa-fossa anexo VII",
+      "fonte": "https://www.casan.com.br/ckfinder/userfiles/files/GCO/MINUTA-CONTRATUAL-05-2026.docx",
+      "permissao": "Lei 9.610/1998, art. 8º, IV (texto de ato oficial, anexo de edital; exclusão legal, não licença do portal): https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html",
+      "particao": "H",
+      "formato": "txt",
+      "documento": "H08.txt",
+      "gabarito": "H08.json",
+      "sha256_documento": "ac76a76f95b67187b36a555bfa4e2cac3e58239ca3cc62f24ca79c305ef27f9b",
+      "sha256_gabarito": "1648e44456931402128ddde6d2c89ce9a71f4d51492ce7001b2e96aa1bb3d807"
+    }
+  ]
+}

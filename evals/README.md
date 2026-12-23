@@ -1,6 +1,37 @@
-# Avaliação do extrator · desenvolvimento
+# Avaliação do extrator
 
-**Situação em 23/12/2026: few-shot é o candidato em D.** Passou em todos os limites nas duas repetições. Isso libera a Onda 04, não o lançamento: H permanece reservado até a Onda 05.
+**Situação em 23/12/2026: reprovado em H, sem lançamento como aprovado.** Few-shot passou em D e não passou nos contratos inéditos.
+
+## Campanha final em H · Onda 05
+
+[Artefato](resultados/final.json) gerado no código `5d4b93d`: 48 execuções completas, nenhuma falha de API e US$ 0,30163725. O acumulado das campanhas é US$ 1,3277, com US$ 0,01 de reserva.
+
+Few-shot, com as repetições somadas:
+
+| Medida | Primeira resposta do modelo | Depois das regras |
+|---|---:|---:|
+| Campos corretos | 114/124 | 106/124 |
+| Alertas corretos | 18/18 | 16/18 |
+| Erros críticos | 10 | 4 |
+
+As duas repetições reprovaram pelos mesmos motivos: contratante e contratada com valor incorreto, objeto, total e pagamento abaixo de 80%, e alertas abaixo do limite por causa da rescisão com aviso.
+
+| Erro na ficha final | Ocorrências | Causa |
+|---|---:|---|
+| Pagamento em H02, H04, H06 e H08 | 8 | Modelo certo, recusado: a regra não reconhece a redação |
+| Total em H05 | 2 | Modelo certo, recusado: "perfazendo" não é um rótulo conhecido |
+| Rescisão em H03 | 2 | Modelo certo, recusado: a regra pede "aviso", o texto diz "avisar" |
+| Objeto em H06, H07 e H08 | 5 | Recorte mais longo que o aceito no gabarito |
+| Contratada em H08 | 2 | Texto de formulário em branco aceito como nome |
+| Periodicidade em H02 | 1 | Modelo respondeu "única"; o valor aceito é "unica" |
+
+Os quatro erros críticos são a contratante e a contratada de H08 nas duas repetições. H08 é uma minuta com campos em branco, em que a empresa citada é quem presta o serviço. O título de cláusula como objeto, risco registrado em D, não ocorreu.
+
+**Leitura:** as regras foram revistas entre campanhas olhando os mesmos 12 contratos, e a medida em D subiu com elas. Em H, evitaram 6 erros críticos e custaram 8 acertos. Não ajustamos nada depois de abrir H.
+
+**H deixou de ser inédito.** Está em [reservado](reservado/), igual ao compromisso registrado antes da primeira execução. Uma nova tentativa exige outro conjunto. O pacote ficou fora do repositório até a campanha, mas na mesma máquina e no mesmo usuário dos agentes de desenvolvimento.
+
+Para conferir sem custo: `uv run --offline --no-sync python -m evals.lancamento resumo`. O código de saída é 1 porque o candidato foi reprovado.
 
 ## Terceira campanha · Onda 03B
 

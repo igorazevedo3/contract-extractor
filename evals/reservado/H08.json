@@ -1,0 +1,33 @@
+{
+  "id": "H08",
+  "origem": "publico",
+  "familia": "CASAN GCO limpa-fossa anexo VII",
+  "fonte": "https://www.casan.com.br/ckfinder/userfiles/files/GCO/MINUTA-CONTRATUAL-05-2026.docx",
+  "permissao": "Lei 9.610/1998, art. 8º, IV (texto de ato oficial, anexo de edital; exclusão legal, não licença do portal): https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html",
+  "campos": {
+    "contratante": null,
+    "contratada": "COMPANHIA CATARINENSE DE ÁGUAS E SANEAMENTO - CASAN",
+    "cnpj_contratante": null,
+    "cnpj_contratada": null,
+    "objeto": "Despejo nas Estações de Tratamento de Esgoto (ETE) da CASAN no Estado de Santa Catarina",
+    "inicio": null,
+    "fim": null,
+    "valor_parcela_centavos": null,
+    "valor_total_centavos": null,
+    "periodicidade": null,
+    "pagamento": "anteriormente ao despejo dos efluentes na ETE"
+  },
+  "evidencias": {
+    "contratada": [
+      "COMPANHIA CATARINENSE DE ÁGUAS E SANEAMENTO - CASAN"
+    ],
+    "objeto": [
+      "Despejo nas Estações de Tratamento de Esgoto (ETE) da CASAN no Estado de Santa Catarina"
+    ],
+    "pagamento": [
+      "anteriormente ao despejo dos efluentes na ETE"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {}
+}

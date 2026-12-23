@@ -1,0 +1,61 @@
+{
+  "id": "H03",
+  "origem": "sintetico",
+  "familia": "calibração itinerante",
+  "fonte": "Composição original para H, sem minuta externa",
+  "permissao": "Uso e adaptação no experimento privado de Igor",
+  "campos": {
+    "contratante": "Bruma de Latão Ltda.",
+    "contratada": "Eixo de Açafrão Ltda.",
+    "cnpj_contratante": "99876005000140",
+    "cnpj_contratada": "99876006000194",
+    "objeto": "calibração de balanças industriais",
+    "inicio": "2027-07-01",
+    "fim": "2028-06-30",
+    "valor_parcela_centavos": 311700,
+    "valor_total_centavos": null,
+    "periodicidade": "trimestral",
+    "pagamento": "em até dez dias do recebimento da nota fiscal"
+  },
+  "evidencias": {
+    "contratante": [
+      "Bruma de Latão Ltda."
+    ],
+    "contratada": [
+      "Eixo de Açafrão Ltda."
+    ],
+    "cnpj_contratante": [
+      "99.876.005/0001-40"
+    ],
+    "cnpj_contratada": [
+      "99.876.006/0001-94"
+    ],
+    "objeto": [
+      "calibração de balanças industriais"
+    ],
+    "inicio": [
+      "01/07/2027"
+    ],
+    "fim": [
+      "30/06/2028"
+    ],
+    "valor_parcela_centavos": [
+      "R$ 3.117,00"
+    ],
+    "periodicidade": [
+      "trimestrais"
+    ],
+    "pagamento": [
+      "em até dez dias do recebimento da nota fiscal"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {
+    "renovacao_automatica": [
+      "A ordem se prorroga automaticamente por mais doze meses ao final do prazo."
+    ],
+    "rescisao_com_aviso": [
+      "Para rescindir antes do termo, o cliente deverá avisar a executora com quinze dias de antecedência."
+    ]
+  }
+}

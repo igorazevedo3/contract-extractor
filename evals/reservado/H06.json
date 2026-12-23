@@ -1,0 +1,52 @@
+{
+  "id": "H06",
+  "origem": "sintetico",
+  "familia": "rota interna",
+  "fonte": "Composição original para H, sem minuta externa",
+  "permissao": "Uso e adaptação no experimento privado de Igor",
+  "campos": {
+    "contratante": "Cedro de Quartzo S.A.",
+    "contratada": "Rota Anil do Poente Ltda.",
+    "cnpj_contratante": "99876011000105",
+    "cnpj_contratada": "99876012000141",
+    "objeto": "transporte interno de malotes",
+    "inicio": null,
+    "fim": null,
+    "valor_parcela_centavos": 76425,
+    "valor_total_centavos": null,
+    "periodicidade": "outra",
+    "pagamento": "toda sexta-feira por transferência bancária"
+  },
+  "evidencias": {
+    "contratante": [
+      "Cedro de Quartzo S.A."
+    ],
+    "contratada": [
+      "Rota Anil do Poente Ltda."
+    ],
+    "cnpj_contratante": [
+      "99.876.011/0001-05"
+    ],
+    "cnpj_contratada": [
+      "99.876.012/0001-41"
+    ],
+    "objeto": [
+      "transporte interno de malotes"
+    ],
+    "valor_parcela_centavos": [
+      "R$ 764,25"
+    ],
+    "periodicidade": [
+      "semanal"
+    ],
+    "pagamento": [
+      "toda sexta-feira por transferência bancária"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {
+    "rescisao_com_aviso": [
+      "A rescisão unilateral exige notificação à outra parte com antecedência mínima de sete dias."
+    ]
+  }
+}

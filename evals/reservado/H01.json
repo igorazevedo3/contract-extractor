@@ -1,0 +1,67 @@
+{
+  "id": "H01",
+  "origem": "sintetico",
+  "familia": "posto de suporte remoto",
+  "fonte": "Composição original para H, sem minuta externa",
+  "permissao": "Uso e adaptação no experimento privado de Igor",
+  "campos": {
+    "contratante": "Nuvem de Ardósia Ltda.",
+    "contratada": "Trilho Violeta S.A.",
+    "cnpj_contratante": "99876001000161",
+    "cnpj_contratada": "99876002000106",
+    "objeto": "suporte remoto a terminais de expedição",
+    "inicio": "2027-01-01",
+    "fim": "2027-06-30",
+    "valor_parcela_centavos": 183050,
+    "valor_total_centavos": 1098300,
+    "periodicidade": "mensal",
+    "pagamento": "até o quinto dia útil após a emissão da fatura"
+  },
+  "evidencias": {
+    "contratante": [
+      "Nuvem de Ardósia Ltda."
+    ],
+    "contratada": [
+      "Trilho Violeta S.A."
+    ],
+    "cnpj_contratante": [
+      "99.876.001/0001-61"
+    ],
+    "cnpj_contratada": [
+      "99.876.002/0001-06"
+    ],
+    "objeto": [
+      "suporte remoto a terminais de expedição"
+    ],
+    "inicio": [
+      "01/01/2027"
+    ],
+    "fim": [
+      "30/06/2027"
+    ],
+    "valor_parcela_centavos": [
+      "R$ 1.830,50"
+    ],
+    "valor_total_centavos": [
+      "R$ 10.983,00"
+    ],
+    "periodicidade": [
+      "mensais"
+    ],
+    "pagamento": [
+      "até o quinto dia útil após a emissão da fatura"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {
+    "multa": [
+      "A mora implica multa de 2% sobre a parcela vencida."
+    ],
+    "renovacao_automatica": [
+      "O termo será renovado automaticamente por igual período."
+    ],
+    "rescisao_com_aviso": [
+      "Qualquer parte pode rescindir mediante aviso escrito com 30 dias de antecedência."
+    ]
+  }
+}

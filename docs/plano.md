@@ -25,8 +25,8 @@
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
 | 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
-| 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | In progress |
-| 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
+| 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Done |
+| 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Done, reprovado em H |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
 
@@ -137,12 +137,39 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 - [x] **Igor:** aprovar a tela, a dependência e a decisão sobre o campo objeto.
 - [x] Escrever `demo/test_demo.py` antes da implementação. Criar `demo/app.py` e a revisão reutilizando `validar`.
-- [ ] **Igor:** abrir a demo sem chave, resolver o contrato com dois preços e baixar o resumo. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
+- [x] **Igor:** abrir a demo sem chave, resolver o contrato com dois preços e baixar o resumo. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
 
 ### 05 — Avaliação reservada e publicação
 
-**Aceite:** o candidato escolhido em D passa em todos os limites de H. README em PT-BR e inglês reproduz as métricas a partir dos artefatos reais. Se reprovar, registrar a decisão de não lançar.
+**Objetivo obrigatório:** medir uma única vez, em contratos inéditos, se o candidato few-shot pode ser lançado. Publicar o resultado, seja qual for. **Critérios aprovados por Igor em 23/12/2026, antes do código.**
 
-- [ ] Em `tests/test_lancamento.py`, verificar reprovação por erro crítico, execução faltante, hash divergente e resultado abaixo do limite em uma repetição. Implementar a decisão em `evals/lancamento.py`; rodar `uv run pytest tests/test_lancamento.py`.
-- [ ] Registrar commit, dependências, preços, prompts, avaliador e candidato. Igor libera H. Conferir hashes e rodar uma campanha `uv run python -m evals.rodar final` com 8 × 3 × 2 = 48 execuções. Arquivar `evals/resultados/final.json` e limitações em `evals/README.md`.
-- [ ] **Igor:** verificar uma linha do relatório contra `README.md` e `README.en.md`, testar clone limpo e demo sem chave. Após aprovação, CI e merge, Igor publica no Community Cloud e confere o endereço público.
+| ID | Critério de aceite antes da implementação | Verificação |
+|---|---|---|
+| AC01 | Congelar antes de abrir H. Extrator, prompts, exemplos, avaliador e dependências são os mesmos que aprovaram few-shot em D. | Comparar com os hashes de `dev-03b3.json`. Qualquer diferença bloqueia a campanha. |
+| AC02 | Conferir H antes da primeira chamada: manifesto igual ao compromisso `fe8c0ff7…`, oito casos e hash de cada arquivo. | Um modo de conferência informa só se passou, sem mostrar conteúdo. Testar arquivo alterado, faltante e extra com um pacote fictício. |
+| AC03 | Executar 8 × 3 × 2 = 48 combinações, uma única vez, em `evals/resultados/final.json`. Retomar sem repetir chamadas. | Transporte simulado: interrupção, pausa por gasto, artefato completo e tentativa de segunda campanha. |
+| AC04 | Decidir só pelo few-shot, com todos os [limites](especificacao.md#lançamento-todos-os-critérios-precisam-passar) em cada repetição. As outras técnicas aparecem como comparação e não podem substituí-lo. | Reprovar por erro crítico, execução faltante, telemetria ausente e limite não atingido em uma só repetição. |
+| AC05 | `README.md` e `README.en.md` com os mesmos números, tirados dos artefatos, e as limitações. | Teste compara os números dos dois arquivos com os artefatos. |
+| AC06 | Preparar a publicação: clone limpo, demo sem chave, histórico sem segredos e licença definida. | Rodar o roteiro em um clone novo. Tornar público e publicar são ações de Igor. |
+
+**Código separado.** A decisão e a campanha ficam em `evals/lancamento.py`, com o comando `python -m evals.lancamento`, e não em `evals.rodar final`. O hash da campanha inclui `rodar.py` e `metricas.py`: mudar qualquer um deles invalidaria o congelamento e o recálculo de D.
+
+**Amostra pequena.** H garante no mínimo três valores por campo. Onde houver três ou quatro, um único erro já fica abaixo de 80% e reprova. A regra não muda agora: foi definida antes dos resultados. Uma reprovação é possível mesmo com um extrator bom, e uma aprovação não prova generalização ampla.
+
+**Gasto:** cerca de US$ 0,22 pela média da última campanha (confiança moderada, depende do tamanho dos contratos). O acumulado iria de US$ 1,03 para cerca de US$ 1,25, dentro da pausa de US$ 1,50. A execução exige autorização própria de Igor.
+
+**Se reprovar:** registrar as falhas e não lançar o extrator como aprovado. H deixa de ser inédito; uma nova tentativa exige outro conjunto reservado.
+
+**Decisões de Igor (23/12/2026):** manter o candidato sem corrigir o campo objeto, com o risco aceito para H. Licença MIT para o código; os excertos da AGU (D10–D12) e os eventuais excertos públicos de H mantêm a licença de origem.
+
+**Falhas durante a campanha:** depois das novas tentativas já previstas, uma execução que falha conta como falha e reprova o lançamento. O programa para em seguida, e a retomada segue da próxima combinação. Uma chamada interrompida no meio não é reenviada: exige decisão na PR.
+
+**Fora do escopo:** ajustar prompts, regras ou limites depois de abrir H.
+
+- [x] **Igor:** decidir sobre o campo objeto, a licença e os critérios acima.
+- [x] Escrever `tests/test_lancamento.py` antes de `evals/lancamento.py`, com um pacote fictício no lugar de H.
+- [x] Registrar o commit congelado e obter o CI verde. Só então **Igor** coloca H em uma pasta fora do repositório e autoriza a campanha.
+- [x] Rodar a campanha, arquivar `final.json` e H, e escrever os dois README.
+**Resultado (23/12/2026):** [reprovado](../evals/README.md). 48 execuções, US$ 0,30163725, acumulado de US$ 1,3277. O extrator não é lançado como aprovado. Igor decidiu publicar o projeto com a reprovação em destaque.
+
+- [ ] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.

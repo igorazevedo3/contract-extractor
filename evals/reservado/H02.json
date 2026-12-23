@@ -1,0 +1,51 @@
+{
+  "id": "H02",
+  "origem": "sintetico",
+  "familia": "encomenda cartográfica",
+  "fonte": "Composição original para H, sem minuta externa",
+  "permissao": "Uso e adaptação no experimento privado de Igor",
+  "campos": {
+    "contratante": "Mirante de Zinco S.A.",
+    "contratada": "Mapa de Névoa Ltda.",
+    "cnpj_contratante": "99876003000150",
+    "cnpj_contratada": "99876004000103",
+    "objeto": "vetorização das plantas do galpão",
+    "inicio": "2027-04-16",
+    "fim": null,
+    "valor_parcela_centavos": null,
+    "valor_total_centavos": 478990,
+    "periodicidade": "unica",
+    "pagamento": "na entrega dos arquivos vetoriais"
+  },
+  "evidencias": {
+    "contratante": [
+      "Mirante de Zinco S.A."
+    ],
+    "contratada": [
+      "Mapa de Névoa Ltda."
+    ],
+    "cnpj_contratante": [
+      "99.876.003/0001-50"
+    ],
+    "cnpj_contratada": [
+      "99.876.004/0001-03"
+    ],
+    "objeto": [
+      "vetorização das plantas do galpão"
+    ],
+    "inicio": [
+      "16/04/2027"
+    ],
+    "valor_total_centavos": [
+      "R$ 4.789,90"
+    ],
+    "periodicidade": [
+      "pagamento único"
+    ],
+    "pagamento": [
+      "na entrega dos arquivos vetoriais"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {}
+}

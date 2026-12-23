@@ -1,0 +1,30 @@
+{
+  "id": "H07",
+  "origem": "publico",
+  "familia": "SANEPAR DIN/DC/DO 003/2026 anexo IV",
+  "fonte": "https://www.sanepar.com.br/sites/default/files/media/files/EDITAL%20DE%20CREDENCIAMENTO%20RES%C3%8DDUOS%20ORG%C3%82NICOS%20N%C2%BA%20003_2026.pdf",
+  "permissao": "Lei 9.610/1998, art. 8º, IV (texto de ato oficial, anexo de edital; exclusão legal, não licença do portal): https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html",
+  "campos": {
+    "contratante": null,
+    "contratada": "COMPANHIA DE SANEAMENTO DO PARANÁ – SANEPAR",
+    "cnpj_contratante": null,
+    "cnpj_contratada": null,
+    "objeto": "recebimento, tratamento e disposição final dos resíduos orgânicos",
+    "inicio": null,
+    "fim": null,
+    "valor_parcela_centavos": null,
+    "valor_total_centavos": null,
+    "periodicidade": null,
+    "pagamento": null
+  },
+  "evidencias": {
+    "contratada": [
+      "COMPANHIA DE SANEAMENTO DO PARANÁ – SANEPAR"
+    ],
+    "objeto": [
+      "recebimento, tratamento e disposição final dos resíduos orgânicos"
+    ]
+  },
+  "conflitos": [],
+  "alertas": {}
+}
