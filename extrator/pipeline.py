@@ -31,7 +31,8 @@ renovação ou prorrogação automática, rescisão ou extinção condicionada a
 Desconsidere negações. Na correção devolva a proposta completa alterando só os alvos pedidos.'''
 
 EXTRACAO = INSTRUCOES + '''
-Separe sempre valor curto de evidência ampla. Cite a frase com contexto ou o parágrafo
+Separe sempre valor curto de evidência ampla. Copie cada trecho sem cortes e sem
+acrescentar reticências. Cite a frase com contexto ou o parágrafo
 literal que vincula cada nome e CNPJ ao papel (quem contrata e quem presta), e cada
 data ao início ou fim da vigência. Assinatura não implica início. Não use rótulos,
 artigos ou papéis genéricos como nomes; preserve a razão social e sufixos.

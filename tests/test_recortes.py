@@ -140,3 +140,33 @@ def test_intervalo():
 def test_escopo():
     texto = 'Escopo: produção de mapas em formato digital. A equipe manterá cópias.'
     assert campo(texto, 'objeto', texto).valor == 'produção de mapas'
+
+
+PARTES = ('Assinam o plano a contratada Sol de Vidro S.A., CNPJ 99.783.010/0001-08, '
+          'e a contratante Mar de Lã Ltda., CNPJ 99.783.009/0001-83.')
+
+
+@pytest.mark.parametrize('chave,valor,trecho', [
+    ('contratante', 'Mar de Lã Ltda.', '...e a contratante Mar de Lã Ltda., CNPJ 99.783.009/0001-83.'),
+    ('contratada', 'Sol de Vidro S.A.', 'a contratada Sol de Vidro S.A., CNPJ 99.783.010/0001-08, ...'),
+    ('cnpj_contratante', '99783009000183', '… a contratante Mar de Lã Ltda., CNPJ 99.783.009/0001-83 …'),
+])
+def test_reticencias_nas_bordas_da_citacao(chave, valor, trecho):
+    c = campo(PARTES, chave, valor, trecho)
+    assert c.valor == valor and c.evidencias == ler(PARTES)
+
+
+@pytest.mark.parametrize('trecho', [
+    'a contratante ... CNPJ 99.783.009/0001-83',
+    '...a contratante Mar de Lã Ltda. e filiais...', '...', '… …',
+])
+def test_reticencias_nao_encobrem_corte_interno_ou_invencao(trecho):
+    c = campo(PARTES, 'contratante', 'Mar de Lã Ltda.', trecho)
+    assert c.valor is None and c.situacao == 'pendente'
+
+
+def test_reticencias_nao_escondem_negacao():
+    dados = {k: dict(valor=None, trechos=[]) for k in CamposPropostos.model_fields}
+    p = Proposta(**dados, multa=['...multa de 2%...'], renovacao_automatica=[], rescisao_com_aviso=[])
+    assert not validar(ler('Não haverá multa de 2% neste contrato.'), p, 'teste')[0].alertas
+    assert validar(ler('O atraso gera multa de 2% ao mês.'), p, 'teste')[0].alertas

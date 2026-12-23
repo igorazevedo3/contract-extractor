@@ -24,6 +24,13 @@ ALERTAS = {
 }
 
 
+def _localizar(documento, trecho):
+    # O modelo às vezes marca com reticências o corte nas bordas. O miolo segue literal.
+    locais = list(localizar(documento, trecho))
+    return locais or list(localizar(documento, re.sub(
+        r'^\s*(?:\.{3}|…)|(?:\.{3}|…)\s*$', '', trecho)))
+
+
 def _cnpj(valor, trecho):
     if not re.fullmatch('[A-Z0-9]{12}[0-9]{2}', valor) or len(set(valor)) == 1:
         return False
@@ -275,7 +282,7 @@ def validar(documento, proposta, documento_id):
             continue
         if valor is None and not candidato.trechos and not valores:
             continue
-        por_trecho = [list(localizar(documento, t)) for t in candidato.trechos]
+        por_trecho = [_localizar(documento, t) for t in candidato.trechos]
         locais = [local for grupo in por_trecho for local in grupo]
         if chave == TOTAL and valor is None and not valores:
             # Só ignorar citações reais exclusivamente de parcelas. Uma invenção
@@ -324,7 +331,7 @@ def validar(documento, proposta, documento_id):
     for tipo in ALERTAS:
         validas, rejeitadas = [], []
         for t in dict.fromkeys(getattr(proposta, tipo)):
-            locais = list(localizar(documento, t))
+            locais = _localizar(documento, t)
             apoio = [e for e, b, i in locais if _aplicavel(tipo, e, b, i)]
             if apoio:
                 validas.append(apoio[0])
