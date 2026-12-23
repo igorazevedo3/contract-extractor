@@ -1,14 +1,23 @@
 import hashlib
+import importlib
 import json
 import socket
+import sys
+import threading
 import tomllib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import ModuleType
 
 import pytest
+from openai import OpenAI
 from streamlit.testing.v1 import AppTest
 
+import chave
 import conversa
 import revisao
+import versao
+from extrator import pipeline
 from extrator.schema import Execucao, Ficha
 
 AQUI = Path(__file__).resolve().parent
@@ -28,8 +37,18 @@ def sem_rede(monkeypatch):
     monkeypatch.setattr(socket, 'getaddrinfo', negar)
 
 
-def abrir(caso=None):
+def leitor(**pedido):
+    # O simulador só conhece as páginas depois da primeira execução.
     at = AppTest.from_file('app.py', default_timeout=20).run()
+    for nome, valor in pedido.items():
+        at.query_params[nome] = valor
+    at.switch_page('leitor.py').run()
+    assert not at.exception
+    return at
+
+
+def abrir(caso=None):
+    at = leitor()
     if caso:
         at.button(key=f'caso_{caso}').click().run()
     assert not at.exception
@@ -164,10 +183,10 @@ def test_conversa_cobre_todas_as_fichas_gravadas():
 
 # Conversa na demo pública.
 
-def test_inicio_publico_sem_entrada_livre():
+def test_inicio_publico_mostra_exemplos_e_recolhe_o_envio():
     at = abrir()
-    assert [b.key for b in at.button if b.key.startswith('caso_')] == ['caso_D03', 'caso_D01', 'caso_D06', 'caso_D09']
-    assert not at.file_uploader and not at.text_area and not at.chat_input and not at.text_input
+    assert [b.key for b in at.button if (b.key or '').startswith('caso_')] == ['caso_D03', 'caso_D01', 'caso_D06', 'caso_D09']
+    assert not at.chat_input and not at.expander[0].proto.expanded
     assert not at.toggle(key='tecnico').value and 'D03' not in tela(at)
 
 
@@ -247,7 +266,7 @@ def local(monkeypatch, resposta):
 
     monkeypatch.setenv('DEMO_LOCAL', '1')
     monkeypatch.setattr('extrator.pipeline.extrair', fake)
-    return AppTest.from_file('app.py', default_timeout=20).run(), chamadas
+    return leitor(), chamadas
 
 
 def gravada(caso):
@@ -262,9 +281,9 @@ def test_local_uma_extracao_por_clique(monkeypatch, caso):
     at, chamadas = local(monkeypatch, gravada(caso))
     assert not chamadas
     if caso == 'D09':
-        at.file_uploader(key='pdf').set_value(('contrato.pdf', entrada, 'application/pdf')).run()
+        at.file_uploader(key='pdf').set_value(('contrato.pdf', entrada, 'application/pdf'))
     else:
-        at.text_area(key='texto').set_value(entrada).run()
+        at.text_area(key='texto').set_value(entrada)
     assert not chamadas
     clicar(at, 'Ler contrato')
     assert chamadas == [(entrada, 'few-shot')] and '0,0021' in tela(at)
@@ -279,12 +298,12 @@ def test_local_erros_sem_ficha(monkeypatch):
     at, chamadas = local(monkeypatch, erro)
     clicar(at, 'Ler contrato')
     assert not chamadas and at.error
-    at.text_area(key='texto').set_value('Contrato qualquer').run()
+    at.text_area(key='texto').set_value('Contrato qualquer')
     clicar(at, 'Ler contrato')
     assert 'três tentativas' in at.error[0].value and 'cobrança' in at.error[0].value
     assert len(chamadas) == 1 and at.text_area(key='texto').value == 'Contrato qualquer'
     at, _ = local(monkeypatch, Execucao(erro='Entrada ilegível ou incompleta.'))
-    at.file_uploader(key='pdf').set_value(('x.pdf', b'%PDF quebrado', 'application/pdf')).run()
+    at.file_uploader(key='pdf').set_value(('x.pdf', b'%PDF quebrado', 'application/pdf'))
     clicar(at, 'Ler contrato')
     assert 'Nada foi cobrado' in at.error[0].value
 
@@ -292,9 +311,183 @@ def test_local_erros_sem_ficha(monkeypatch):
 def test_local_sem_chave_nao_chama(monkeypatch):
     at, chamadas = local(monkeypatch, None)
     monkeypatch.delenv('OPENAI_API_KEY')
-    at.text_area(key='texto').set_value('Contrato qualquer').run()
+    at.text_area(key='texto').set_value('Contrato qualquer')
     clicar(at, 'Ler contrato')
     assert not chamadas and 'OPENAI_API_KEY' in at.error[0].value
+
+
+# A chave de quem visita a demo pública.
+
+DO_VISITANTE = 'sk-proj-visitante-0123456789'
+DO_AMBIENTE = 'sk-proj-ambiente-0123456789'
+MODULOS = ('chave', 'conversa', 'marca', 'revisao', 'textos_case', 'versao')
+
+
+@pytest.fixture
+def openai_falsa(monkeypatch):
+    """O extrator e o cliente da OpenAI de verdade, falando com um servidor desta máquina."""
+    monkeypatch.undo()
+    recebidos, recusas = [], []
+
+    class Rede(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers['Content-Length']))
+            autorizacao = self.headers['Authorization']
+            recebidos.append(autorizacao)
+            if recusas:
+                codigo, tipo = recusas[0]
+                return self.responder(codigo, {'error': {'message': f'Falhou: {autorizacao}', 'code': tipo}})
+            proposta = gravada('D01').primeira.model_dump_json()
+            self.responder(200, {
+                'id': 'r', 'object': 'response', 'created_at': 0, 'status': 'completed', 'model': 'm', 'tools': [],
+                'parallel_tool_calls': False, 'tool_choice': 'auto',
+                'output': [{'id': 'm', 'type': 'message', 'role': 'assistant', 'status': 'completed',
+                            'content': [{'type': 'output_text', 'text': proposta, 'annotations': []}]}],
+                'usage': {'input_tokens': 1000, 'output_tokens': 100, 'total_tokens': 1100,
+                          'input_tokens_details': {'cached_tokens': 0},
+                          'output_tokens_details': {'reasoning_tokens': 0}}})
+
+        def responder(self, codigo, corpo):
+            dados = json.dumps(corpo).encode()
+            self.send_response(codigo)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(dados)))
+            self.end_headers()
+            self.wfile.write(dados)
+
+        def log_message(self, *args):
+            pass
+
+    servidor = ThreadingHTTPServer(('127.0.0.1', 0), Rede)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    monkeypatch.setenv('OPENAI_BASE_URL', f'http://127.0.0.1:{servidor.server_port}/v1')
+    monkeypatch.setenv('OPENAI_API_KEY', DO_AMBIENTE)
+    monkeypatch.delenv('DEMO_LOCAL', raising=False)
+    yield recebidos, recusas
+    servidor.shutdown()
+    servidor.server_close()
+
+
+def ler_com(at, segredo, texto):
+    at.text_input(key='chave').set_value(segredo)
+    at.text_area(key='texto').set_value(texto)
+    return clicar(at, 'Ler contrato')
+
+
+def test_leitura_publica_usa_so_a_chave_do_visitante(openai_falsa, caplog):
+    recebidos, _ = openai_falsa
+    at = ler_com(leitor(), f' {DO_VISITANTE} ', revisao.entrada('D01'))
+    assert recebidos and set(recebidos) == {f'Bearer {DO_VISITANTE}'}
+    assert 'Fiação Nove Dunas' in tela(at) and 'Custo desta leitura' in tela(at)
+    at.toggle(key='tecnico').set_value(True).run()
+    guardado = str([at.session_state[k] for k in ('contrato', 'revisao', 'msgs')])
+    for lugar in (tela(at), at.json[0].value, guardado, caplog.text):
+        assert 'visitante-0123' not in lugar
+    clicar(at, 'Trocar contrato')
+    campo = at.text_input(key='chave')  # Para ler outro sem colar de novo.
+    assert campo.value.strip() == DO_VISITANTE and campo.proto.set_value  # Sem isto, o navegador mostra vazio.
+    texto = at.text_area(key='texto')
+    assert texto.value == '' and texto.proto.set_value
+
+
+@pytest.mark.parametrize('recusa,espera', [
+    ((401, 'invalid_api_key'), 'recusou a chave'), ((403, 'x'), 'não tem permissão'),
+    ((429, 'insufficient_quota'), 'sem crédito')])
+def test_chave_recusada_explica_sem_mostrar_nem_trocar(openai_falsa, caplog, recusa, espera):
+    recebidos, recusas = openai_falsa
+    recusas.append(recusa)
+    at = ler_com(leitor(), DO_VISITANTE, 'Contrato qualquer')
+    assert espera in at.error[0].value and recebidos == [f'Bearer {DO_VISITANTE}']
+    assert 'visitante-0123' not in tela(at) + caplog.text
+
+
+@pytest.mark.parametrize('segredo,espera', [('', 'Falta a sua chave'), ('minha senha', 'não parece ser da OpenAI')])
+def test_sem_chave_valida_nada_sai_da_maquina(openai_falsa, segredo, espera):
+    at = ler_com(leitor(), segredo, 'Contrato qualquer')
+    assert espera in at.error[0].value and not openai_falsa[0]
+    with pytest.raises(ValueError):
+        chave.extrair('Contrato qualquer', segredo)
+    assert not openai_falsa[0]
+
+
+def test_chave_contrato_e_botao_vao_juntos():
+    # Fora de um formulário, a chave digitada antes de um Tab nunca chega ao servidor. O simulador não tem teclado.
+    at = leitor(chave='1')
+    botao = next(b for b in at.button if b.label == 'Ler contrato')
+    campos = at.text_input(key='chave'), at.text_area(key='texto'), at.file_uploader(key='pdf'), botao
+    assert {c.proto.form_id for c in campos} == {'envio'}
+
+
+def test_contrato_longo_demais_nao_gasta_a_chave(openai_falsa):
+    at = ler_com(leitor(), DO_VISITANTE, 'a' * (chave.MAXIMO_DE_LETRAS + 1))
+    assert '100 mil letras' in at.error[0].value and not openai_falsa[0]
+
+
+def test_visitantes_ao_mesmo_tempo_nao_trocam_de_chave(openai_falsa):
+    recebidos, _ = openai_falsa
+    chaves = [f'sk-proj-pessoa-{n}-0123456789' for n in range(6)]
+    texto = revisao.entrada('D01')
+    esperar = threading.Barrier(len(chaves))
+    recusas = []
+
+    def visitar(c):
+        esperar.wait()
+        chave.extrair(texto, c)
+        try:
+            chave._pipeline.extrair(texto, 'few-shot')
+        except RuntimeError as erro:
+            recusas.append(str(erro))
+
+    threads = [threading.Thread(target=visitar, args=(c,)) for c in chaves]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert {r.removeprefix('Bearer ') for r in recebidos} == set(chaves)
+    assert len({recebidos.count(f'Bearer {c}') for c in chaves}) == 1
+    # Depois da leitura, nenhuma chave sobra na thread, e a do ambiente não entra no lugar.
+    assert recusas == ['Leitura sem a chave do visitante.'] * len(chaves)
+    assert pipeline.OpenAI is OpenAI  # O pipeline do resto do projeto não foi alterado.
+
+
+def test_recarga_no_meio_de_uma_leitura_mantem_a_chave(openai_falsa, monkeypatch):
+    recebidos, _ = openai_falsa
+    antes, ler_agora = chave, chave._pipeline.ler
+
+    def ler_com_recarga(entrada):
+        # O pior caso: só o módulo da chave recarrega, entre o começo da leitura e a criação do cliente.
+        monkeypatch.delitem(sys.modules, 'chave')
+        assert importlib.import_module('chave') is not antes
+        return ler_agora(entrada)
+
+    monkeypatch.setattr(chave._pipeline, 'ler', ler_com_recarga)
+    assert antes.extrair(revisao.entrada('D01'), DO_VISITANTE).final
+    assert set(recebidos) == {f'Bearer {DO_VISITANTE}'}
+
+
+@pytest.mark.parametrize('primeira_vez', [True, False])
+def test_arquivos_trocados_com_a_pagina_no_ar(monkeypatch, primeira_vez):
+    """O Streamlit Cloud troca os arquivos sem reiniciar o Python, e os módulos antigos ficam na memória."""
+    for nome in [n for n in sys.modules if n.split('.')[0] in ('extrator', *MODULOS)]:
+        monkeypatch.setitem(sys.modules, nome, sys.modules[nome])  # Volta ao normal no fim do teste.
+    monkeypatch.setitem(sys.modules, 'conversa', ModuleType('conversa'))
+    sys.modules['conversa'].__file__ = conversa.__file__
+    if primeira_vez:  # A versão no ar antes desta onda não tinha o carimbo.
+        monkeypatch.delitem(sys.modules, 'versao')
+    else:
+        monkeypatch.setattr(versao, '_AO_CARREGAR', {})
+    assert 'Dois preços' in ' '.join(b.label for b in leitor().button)
+    assert sys.modules['conversa'].CARTOES == conversa.CARTOES
+
+
+# Links da apresentação.
+
+def test_links_abrem_a_demo_no_ponto_certo():
+    at = leitor(exemplo='D06', tecnico='1')
+    assert at.session_state['contrato'].caso == 'D06' and at.toggle(key='tecnico').value
+    at = leitor(chave='1')
+    assert 'contrato' not in at.session_state and at.expander[0].proto.expanded
+    assert 'contrato' not in leitor(exemplo='D10').session_state
 
 
 # O candidato medido não muda.

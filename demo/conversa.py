@@ -122,7 +122,7 @@ def contrato_html(contrato, trechos, tecnico):
             for sim, g in groupby(range(i, fim), key=marcado.__getitem__):
                 g = list(g)
                 t = escape(texto[g[0]:g[-1] + 1])
-                corpo += (f'<mark style="background:#ffe45c;color:#1b1f27;padding:1px 3px;'
+                corpo += (f'<mark style="background:#FBCFA8;color:#14284C;padding:1px 3px;'
                           f'border-radius:3px;font-weight:600">{t}</mark>' if sim else t)
             ref = f'p. {pagina}, linha {b.paragrafo}' if pagina else f'¶ {b.paragrafo}'
             ref = f'<small style="opacity:.7">{ref}</small> ' if tecnico else ''
@@ -296,6 +296,13 @@ def erro_leitura(execucao):
                 'Cole o texto ou envie outro arquivo. Nada foi cobrado.')
     falhas = len(execucao.eventos[-1].get('falhas', []))
     if falhas:
+        ultima = execucao.eventos[-1]['falhas'][-1]
+        if ultima.get('status') == 401:
+            return 'A OpenAI recusou a chave. Confira se ela está inteira e ainda vale.'
+        if ultima.get('status') in (403, 404):
+            return 'Essa chave não tem permissão para usar o modelo do extrator.'
+        if ultima.get('codigo') == 'insufficient_quota':
+            return 'A conta dessa chave está sem crédito na OpenAI.'
         vezes = {1: 'na primeira tentativa', 2: 'mesmo após duas tentativas'}.get(falhas, 'mesmo após três tentativas')
         return (f'A OpenAI não respondeu, {vezes}. Confira a chave e a conexão e tente de novo. '
                 f'Pode ter havido cobrança. Detalhe: {execucao.erro}')

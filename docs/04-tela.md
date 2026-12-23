@@ -11,7 +11,7 @@ Recrutador, gestor ou fundador, sem conhecimento técnico, em uma visita de um o
 1. A pessoa escolhe um contrato pela situação, sem ver códigos internos.
 2. O assistente resume quem, o quê, prazo e valor. **Onde está** marca a frase no contrato.
 3. Se há preços em conflito, ele pergunta qual vale e mostra a frase de cada um. "Ainda não sei" deixa em aberto.
-4. Perguntas prontas cobrem riscos, custo, prazo, confiança e resumo. Não há campo de conversa livre, porque a demo não chama a IA.
+4. Perguntas prontas cobrem riscos, custo, prazo, confiança e resumo. Não há campo de conversa livre: a IA só é chamada para ler um contrato novo.
 5. **Corrigir algo** pede a frase do contrato e o valor. As regras do extrator decidem: sem apoio na frase, a correção é recusada com o motivo.
 6. **Desfazer alterações** volta à leitura original. A gravação nunca muda.
 
@@ -22,9 +22,9 @@ O modo técnico acrescenta comparação de prompts, etapas com custo e tempo, re
 | | Demo pública | Modo local |
 |---|---|---|
 | Como abre | Padrão | Só com `DEMO_LOCAL=1` |
-| Entrada | Quatro exemplos gravados | Exemplos, texto colado ou PDF |
-| Chamadas à OpenAI | Nunca | Uma extração por clique, com few-shot e chave própria |
-| Custo | Zero | Cerca de US$ 0,003 por contrato, exibido na conversa |
+| Entrada | Exemplos gravados, texto colado ou PDF de até 5 MB | Exemplos, texto colado ou PDF de até 10 MB |
+| Chamadas à OpenAI | Só para ler um contrato novo, com a chave digitada pelo visitante. Nunca com a chave do ambiente | Uma extração por clique, com a chave do ambiente |
+| Custo | Zero nos exemplos. Cerca de US$ 0,006 por contrato novo, na conta do visitante | Cerca de US$ 0,006 por contrato, exibido na conversa |
 
 ```bash
 uv sync --project demo --frozen
@@ -33,6 +33,16 @@ DEMO_LOCAL=1 uv run --project demo --frozen --env-file .env streamlit run demo/a
 ```
 
 O primeiro comando prepara o ambiente, o segundo abre a demo pública e o terceiro abre o modo local. Nele, mantenha `--server.address 127.0.0.1`: sem isso, quem alcançar a porta pela rede pode gastar a sua chave.
+
+## Endereços
+
+| Endereço | O que abre |
+|---|---|
+| `/?lang=pt` e `/?lang=en` | Apresentação do case |
+| `/demo` | Leitor de contratos |
+| `/demo?exemplo=D03` | Um dos quatro exemplos, já aberto |
+| `/demo?exemplo=D03&tecnico=1` | O mesmo, com o modo técnico ligado |
+| `/demo?chave=1` | O campo para ler um contrato novo, já aberto |
 
 ## Exemplos
 

@@ -27,6 +27,7 @@
 | 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Done |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Done, reprovado em H |
+| 06 | `wave/06-lp-chave` | Apresentação do case e leitura com a chave do visitante | 05 | In progress |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
 
@@ -149,7 +150,7 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 | AC02 | Conferir H antes da primeira chamada: manifesto igual ao compromisso `fe8c0ff7…`, oito casos e hash de cada arquivo. | Um modo de conferência informa só se passou, sem mostrar conteúdo. Testar arquivo alterado, faltante e extra com um pacote fictício. |
 | AC03 | Executar 8 × 3 × 2 = 48 combinações, uma única vez, em `evals/resultados/final.json`. Retomar sem repetir chamadas. | Transporte simulado: interrupção, pausa por gasto, artefato completo e tentativa de segunda campanha. |
 | AC04 | Decidir só pelo few-shot, com todos os [limites](especificacao.md#lançamento-todos-os-critérios-precisam-passar) em cada repetição. As outras técnicas aparecem como comparação e não podem substituí-lo. | Reprovar por erro crítico, execução faltante, telemetria ausente e limite não atingido em uma só repetição. |
-| AC05 | `README.md` e `README.en.md` com os mesmos números, tirados dos artefatos, e as limitações. | Teste compara os números dos dois arquivos com os artefatos. |
+| AC05 | `README.md` e `README.en.md` (hoje `README.pt.md` e `README.md`) com os mesmos números, tirados dos artefatos, e as limitações. | Teste compara os números dos dois arquivos com os artefatos. |
 | AC06 | Preparar a publicação: clone limpo, demo sem chave, histórico sem segredos e licença definida. | Rodar o roteiro em um clone novo. Tornar público e publicar são ações de Igor. |
 
 **Código separado.** A decisão e a campanha ficam em `evals/lancamento.py`, com o comando `python -m evals.lancamento`, e não em `evals.rodar final`. O hash da campanha inclui `rodar.py` e `metricas.py`: mudar qualquer um deles invalidaria o congelamento e o recálculo de D.
@@ -173,3 +174,19 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 **Resultado (23/12/2026):** [reprovado](../evals/README.md). 48 execuções, US$ 0,30163725, acumulado de US$ 1,3277. O extrator não é lançado como aprovado. Igor decidiu publicar o projeto com a reprovação em destaque.
 
 - [x] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.
+
+### 06 — Apresentação do case e chave do visitante
+
+**Objetivo:** quem abre o endereço entende a proposta, sabe como avaliar e pode ler um contrato próprio com a própria chave. Mesmo roteiro dos outros cases da IAMV.
+
+| ID | Critério de aceite | Verificação |
+|---|---|---|
+| AC01 | O endereço principal abre na apresentação, em português e inglês. A demo fica em `/demo`. | Teste das duas páginas e percurso no navegador, no computador e no celular. |
+| AC02 | Os quatro exemplos seguem grátis e sem chave. | Os testes da onda 04 continuam passando, com a rede bloqueada. |
+| AC03 | A chave do visitante não é gravada nem aparece na tela, no log ou no JSON. | Servidor falso que devolve a chave na mensagem de erro, como a OpenAI faz. |
+| AC04 | Uma leitura com a chave do visitante nunca usa outra, mesmo com várias pessoas ao mesmo tempo ou com `OPENAI_API_KEY` no ambiente. | Teste com seis leituras simultâneas e com a chave do ambiente presente. |
+| AC05 | Cores, fontes, logo e assinatura da IAMV. | Conferência visual. |
+| AC06 | O candidato medido não muda, e os números da apresentação saem dos artefatos. | Hash das fontes e teste que compara cada número. |
+| AC07 | Depois de um merge, a página no ar usa o código novo sem reiniciar o app. Acrescentado depois da falha no eSocial. | Trocar os arquivos com o processo ligado, com e sem visitante conectado, e teste que falha sem a proteção. |
+
+**Fora do escopo:** traduzir a demo, mudar o extrator e refazer a avaliação.
