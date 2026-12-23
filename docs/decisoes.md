@@ -71,3 +71,57 @@ Custos baseados nos tokens da API e nas tarifas da stack. A tabela mostra a últ
 **Falhas no avaliador corrigidas antes da campanha:** uma recusa podia deixar outra técnica ser selecionada; datas toleravam espaços extras; o diagnóstico classificava prefixos incompatíveis como rótulo. Os testes agora cobrem esses casos.
 
 **Decisão de lançamento:** [nenhum candidato em D](../evals/README.md). Os alertas passaram depois das verificações, mas todas as técnicas preencheram pagamento onde o documento adiava a definição. O próximo ajuste recomendado é distinguir termos acordados de condições futuras e recortar o valor literal separadamente da evidência. Preservar a campanha como referência, sem alterar as notas nem abrir H.
+
+## Onda 03B — campanha pausada · 22/12/2026
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Separar condição temporal e evidência ampla | Flexibilizar o avaliador | Preservar a comparação com a Onda 03 e distinguir o vencimento de uma negociação futura. |
+| Conferir a ressalva e o sujeito da negativa | Descartar o prazo sempre que houver “não” | A revisão encontrou tanto propostas sem aceite quanto prazos válidos que não admitem prorrogação. |
+| Conferir o papel e preservar o contexto da razão social | Tratar “a parte contratante” como nome | Rótulos compostos podem ser genéricos, enquanto “Cliente” pode fazer parte da razão social. |
+| Usar arquivo separado e somar o gasto anterior | Reiniciar o orçamento ou sobrescrever a linha de base | Igor aprovou a opção A da PR #4, com pausa acumulada em US$ 1,00 ou telemetria incompleta. |
+
+**Ocorrência:** no código `1049508`, a extração inicial de D06, CoT, repetição 1, retornou. A chamada seguinte, que solicitava a ferramenta, falhou após 19.956,69 ms sem informar tokens ou custo. O SDK registrou erro genérico; a causa e a eventual cobrança são desconhecidas. A pausa ocorreu após 11 execuções completas e uma falha, com 60 combinações por iniciar. O registro parcial foi preservado em [dev-03b.json](../evals/resultados/dev-03b.json).
+
+**Conciliação:** 18 chamadas com custo conhecido somam US$ 0,04677675 na 03B, incluindo US$ 0,00344550 da extração de D06 interrompida na etapa seguinte. Com US$ 0,28385805 da campanha original, o subtotal é US$ 0,33063480. O custo total permanece desconhecido. O resumo offline (`uv run --offline --no-sync python -m evals.rodar resumo-03b`) informa `gasto_usd: null`. A falha continua na matriz e bloqueia a seleção mesmo se o custo for conciliado. A decisão de continuidade fica na PR #4.
+
+## Onda 03B — ajustes antes do novo lote · 23/12/2026
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Repetir até duas vezes só falhas transitórias, registrando cada uma | Manter zero tentativas ou usar o retry do SDK | Uma falha de rede invalidava o lote inteiro e, na Onda 05, poderia consumir H. O retry do SDK não deixa registro das tentativas. |
+| Reservar US$ 0,01 por tentativa sem custo informado | Bloquear até conciliar no painel ou presumir zero | As demais buscas custaram no máximo US$ 0,00095. A reserva é uma folga estimada, não um teto garantido de cobrança. |
+| Aceitar reticências somente nas bordas da citação | Aceitar trechos aproximados | O miolo continua literal e localizável. Corte interno ou texto inventado segue rejeitado. |
+| Recalcular o lote interrompido no commit `c027786` | Criar leitura versionada no executor | O hash fixo já garante a integridade. Menos código para manter. |
+
+**Regressão encontrada em D05, CoT, repetição 1:** o modelo abreviou as citações com “...” e a ficha perdeu as duas partes e os dois CNPJs, mesmo após a correção. Não ocorreu nas 72 propostas da Onda 03. O prompt agora pede trechos sem cortes. A mesma proposta gravada passa sem pendências no validador atual.
+
+**Reprocessamento offline:** as 72 propostas da Onda 03 no validador atual, sem a etapa de correção, deram 42/42 em pagamento (antes 2/42) e nenhum erro crítico (antes 14). Few-shot e CoT atenderiam aos limites nas duas repetições; zero-shot, em uma. É um indício, não um resultado: as propostas vêm do prompt antigo e as regras foram ajustadas nesses mesmos documentos.
+
+Para recalcular o lote interrompido sem custo:
+
+```bash
+git worktree add --detach /tmp/lote-03b c027786
+(cd /tmp/lote-03b && uv sync --frozen && uv run --offline --no-sync python -m evals.rodar resumo-03b)
+git worktree remove /tmp/lote-03b
+```
+
+### Novo lote · 23/12/2026 · código `cd48530`
+
+A campanha terminou sem falhas de API, portanto as novas tentativas não foram acionadas. [Nenhum candidato](../evals/README.md). O custo ficou 25% acima da estimativa de US$ 0,28 porque houve 38 rodadas de correção, contra 28 na Onda 03; a estimativa partia de poucas combinações do lote interrompido.
+
+**O que o reprocessamento anterior não previu:** ele usou propostas do prompt antigo. Com o prompt novo, o modelo pontuou CNPJs em 7 execuções, contra 3 na Onda 03, e o validador rejeita esse formato. Não está demonstrado que o prompt causou o aumento. Lição: o replay offline testa as regras, não o comportamento do modelo sob outro prompt.
+
+**Não alteramos o extrator depois da campanha**, para manter o artefato recalculável e deixar a escolha do próximo passo com Igor.
+
+### Terceiro lote · 23/12/2026 · código `537a798`
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Remover a pontuação do CNPJ só no formato oficial | Reforçar o prompt | A regra é determinística e não altera o comportamento do modelo. Dígitos e papel seguem conferidos. |
+| Citar o parágrafo na periodicidade | Aceitar evidência mais curta no avaliador | Mesmo tratamento de partes e datas, sem mexer na métrica. O recorte citado ainda precisa sustentar o valor. |
+| Subir a pausa acumulada para US$ 1,50 | Manter US$ 1,00 | O lote cruzaria o limite antes de terminar. Igor autorizou. |
+
+**Resultado:** [few-shot aprovado nas duas repetições](../evals/README.md). Zero-shot também passou, com custo médio maior. CoT foi reprovado por confirmar um título de cláusula como objeto em D10.
+
+**Risco registrado, sem correção:** o validador aceita como objeto qualquer texto literal do documento. Corrigir agora mudaria o candidato aprovado e exigiria nova campanha. A decisão precisa ser tomada antes de abrir H.

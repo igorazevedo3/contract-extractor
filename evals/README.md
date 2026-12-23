@@ -1,6 +1,86 @@
 # Avaliação do extrator · desenvolvimento
 
-**Nenhum candidato passou nas duas repetições.** O lançamento está bloqueado e H permanece reservado. A [campanha de 22/12/2026](resultados/dev.json) usou o código `031da7f`: 12 documentos, três técnicas e duas repetições. Foram 72 execuções completas, 128 chamadas e US$ 0,28385805 calculados pelos tokens, abaixo da pausa de US$ 1,00.
+**Situação em 23/12/2026: few-shot é o candidato em D.** Passou em todos os limites nas duas repetições. Isso libera a Onda 04, não o lançamento: H permanece reservado até a Onda 05.
+
+## Terceira campanha · Onda 03B
+
+[Artefato](resultados/dev-03b3.json) gerado no código `537a798`: 72 execuções completas, 148 chamadas, nenhuma falha de API e US$ 0,3329193. O acumulado é US$ 1,0260874, com US$ 0,01 de reserva e pausa autorizada em US$ 1,50.
+
+| Técnica | Repetição 1 | Repetição 2 | Custo médio | Mediana | p95 | Fichas para revisão |
+|---|---|---|---:|---:|---:|---:|
+| Zero-shot | Aprovada | Aprovada | US$ 0,005343 | 3,68 s | 5,35 s | 13/24 |
+| **Few-shot** | **Aprovada** | **Aprovada** | **US$ 0,003197** | **1,70 s** | **3,81 s** | **12/24** |
+| CoT | Reprovada: objeto inventado | Aprovada | US$ 0,005332 | 3,74 s | 4,75 s | 14/24 |
+
+Entre as aprovadas, few-shot venceu pelo menor custo médio, conforme a regra definida antes das campanhas.
+
+Acertos na ficha final, somando técnicas e repetições:
+
+| Campo | Onda 03 | Terceira campanha | Esperados |
+|---|---:|---:|---:|
+| Pagamento | 2 | 42 | 42 |
+| Objeto | 43 | 50 | 54 |
+| Contratante | 50 | 53 | 54 |
+| Contratada | 49 | 54 | 54 |
+| CNPJ contratante | 47 | 46 | 48 |
+| CNPJ contratada | 52 | 53 | 54 |
+| Início | 42 | 48 | 48 |
+| Fim | 36 | 36 | 36 |
+| Periodicidade | 41 | 42 | 42 |
+| Parcela | 35 | 35 | 36 |
+| Total | 36 | 36 | 36 |
+
+Few-shot acertou 167 das 168 observações com valor esperado. A exceção é a parcela de D02 na repetição 2: valor certo, citação mais curta que a aceita.
+
+### Limites deste resultado
+
+- **Ajuste nos mesmos documentos.** As regras foram revistas entre campanhas olhando estes 12 casos. O número mede desenvolvimento, não generalização.
+- **Um erro crítico em CoT.** Em D10, um excerto sem objeto, a ficha confirmou o título “VIGÊNCIA E PRORROGAÇÃO” como objeto. O validador só confere se o texto existe e é compartilhado pelas três técnicas. Few-shot não cometeu esse erro, mas nada no código o impede, e um único caso em H reprova o candidato.
+- **Rejeições corretas.** Em D02, CoT e zero-shot propuseram CNPJs com um dígito trocado. O validador deixou os campos pendentes.
+- **Revisão humana.** 39 de 72 fichas pedem revisão, contra 37 na Onda 03. As rodadas de correção foram de 28 para 38.
+
+Para conferir sem custo: `uv run --offline --no-sync python -m evals.rodar resumo-03b3` e `uv run --offline --no-sync python -m evals.rodar comparar`. Mudar o extrator depois do commit que contém o artefato bloqueia o recálculo.
+
+## Segunda campanha · Onda 03B
+
+**Nenhum candidato.** Eliminou os erros críticos da Onda 03, mas trouxe regressões em CNPJ e periodicidade, corrigidas antes da terceira.
+
+[Artefato](resultados/dev-03b2.json) gerado no código `cd48530`: 72 execuções completas, 148 chamadas, nenhuma falha de API e US$ 0,3525333. O acumulado das campanhas é US$ 0,6931681, incluindo US$ 0,01 de reserva pela [chamada sem custo informado](../docs/decisoes.md) do lote interrompido.
+
+| Técnica | Repetição 1 | Repetição 2 | Fichas para revisão, antes → depois | Rodadas de correção, antes → depois | Custo médio, antes → depois |
+|---|---|---|---:|---:|---:|
+| Zero-shot | Reprovada: CNPJs | Reprovada: CNPJs | 12 → 15 de 24 | 10 → 16 | US$ 0,003831 → 0,005572 |
+| Few-shot | **Aprovada** | Reprovada: periodicidade | 13 → 12 de 24 | 9 → 8 | US$ 0,004258 → 0,003683 |
+| CoT | **Aprovada** | Reprovada: CNPJs | 12 → 16 de 24 | 9 → 14 | US$ 0,003739 → 0,005434 |
+
+Acertos na ficha final, somando técnicas e repetições:
+
+| Campo | Onda 03 | Onda 03B | Esperados |
+|---|---:|---:|---:|
+| Pagamento | 2 | 42 | 42 |
+| Objeto | 43 | 51 | 54 |
+| Contratante | 50 | 54 | 54 |
+| Contratada | 49 | 54 | 54 |
+| Início | 42 | 48 | 48 |
+| Fim | 36 | 36 | 36 |
+| CNPJ contratante | 47 | **42** | 48 |
+| CNPJ contratada | 52 | **48** | 54 |
+| Periodicidade | 41 | **39** | 42 |
+| Parcela | 35 | 35 | 36 |
+| Total | 36 | **35** | 36 |
+
+- **Erros críticos na ficha final: 14 → 0.** Os 30 alertas esperados por técnica foram encontrados, sem falso positivo na ficha final. Em D10–D12, 6 de 6 por técnica.
+- **CNPJ:** em 7 execuções (3 zero-shot, 4 CoT) o modelo devolveu o número certo com pontuação, embora o prompt peça sem. O validador rejeitou, e a rodada de correção nem sempre recuperou. Em D01 zero-shot, repetição 2, os CNPJs propostos tinham um dígito errado; a rejeição foi correta.
+- **Periodicidade:** few-shot acertou o valor `mensal`, mas citou só “mensalidades” ou “parcelas mensais”, menos que o trecho aceito no gabarito.
+- **Objeto:** em D07, três execuções usaram o título do documento em vez do serviço. O campo ficou pendente.
+
+**Simulação offline, não é resultado:** remover a pontuação do CNPJ e citar o parágrafo inteiro na periodicidade, sobre as propostas iniciais já gravadas e sem a rodada de correção, faria as três técnicas atenderem aos limites nas duas repetições, com zero erro crítico. Os ajustes seriam feitos olhando os mesmos 12 documentos; a generalização só será medida em H.
+
+No commit `34b4042`, `uv run --offline --no-sync python -m evals.rodar resumo-03b2` recalcula este lote sem custo.
+
+## Primeira campanha · Onda 03
+
+**Nenhum candidato passou nas duas repetições.** A [campanha de 22/12/2026](resultados/dev.json) usou o código `031da7f`: 12 documentos, três técnicas e duas repetições. Foram 72 execuções completas, 128 chamadas e US$ 0,28385805 calculados pelos tokens, abaixo da pausa de US$ 1,00.
 
 ## O que mudou com o prompt?
 

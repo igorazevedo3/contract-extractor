@@ -10,7 +10,7 @@ from openai import OpenAI, OpenAIError
 
 from .documento import ler
 from .prompts import TECNICAS, instrucao
-from .risco import Falha, _chamar, rodada
+from .risco import Falha, _chamar, mensagem_api, rodada
 from .schema import Execucao, Modelo, Proposta
 from .validacao import validar
 
@@ -29,6 +29,20 @@ semanal ou parcelas semanais use outra. Demais valores texto.
 Para cada alerta liste frases literais completas aplicáveis ou []: multa ou penalidade,
 renovação ou prorrogação automática, rescisão ou extinção condicionada a aviso prévio.
 Desconsidere negações. Na correção devolva a proposta completa alterando só os alvos pedidos.'''
+
+EXTRACAO = INSTRUCOES + '''
+Separe sempre valor curto de evidência ampla. Copie cada trecho sem cortes e sem
+acrescentar reticências. Cite a frase com contexto ou o parágrafo
+literal que vincula cada nome e CNPJ ao papel (quem contrata e quem presta), e cada
+data ao início ou fim da vigência. Assinatura não implica início. Não use rótulos,
+artigos ou papéis genéricos como nomes; preserve a razão social e sufixos.
+Objeto: só o núcleo nominal do serviço com seus complementos, sem artigo inicial,
+verbo introdutório, formato de entrega, finalidade, obrigações vizinhas ou ponto final.
+Pagamento: procure também a data de vencimento de boleto ou parcela. Copie só a condição
+temporal acordada, incluindo preposições, limites e marco de contagem, sem sujeito,
+rótulo, verbo introdutório ou pontuação final. Cite a frase inteira. Um verbo no futuro
+pode expressar compromisso firme. Orçamento futuro, parcelamento sem prazo e calendário
+a definir não são vencimento: use ausência, salvo prazo já pactuado na mesma cláusula.'''
 
 
 class Busca(Modelo):
@@ -74,7 +88,7 @@ def extrair_preparado(entrada, tecnica, prompts) -> Execucao:
         with OpenAI(max_retries=0) as cliente:
             texto = '\n\n'.join(p.trecho for p in documento)
             try:
-                pedido = instrucao(INSTRUCOES, tecnica) if prompts is None else prompts[tecnica]
+                pedido = instrucao(EXTRACAO, tecnica) if prompts is None else prompts[tecnica]
                 r.primeira = _chamar(cliente, r.eventos, 'extracao', texto, pedido, text_format=Proposta)
             finally:
                 r.primeira_ms = (monotonic() - inicio) * 1000
@@ -86,8 +100,8 @@ def extrair_preparado(entrada, tecnica, prompts) -> Execucao:
             r.final = ficha
     except Falha as erro:
         r.erro = str(erro)
-    except OpenAIError:
-        r.erro = 'Falha na API OpenAI. Confira OPENAI_API_KEY e acesso.'
+    except OpenAIError as erro:
+        r.erro = mensagem_api(erro)
     except (ValueError, TypeError, AttributeError):
         r.erro = 'Resposta inválida do provedor.'
     custos = [e['custo_usd'] for e in r.eventos]

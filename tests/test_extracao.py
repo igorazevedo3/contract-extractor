@@ -376,7 +376,7 @@ def test_erros_explicitos(api, falha):
         a[TOTAL]['valor'] = 1
         api[0].append(resposta(a))
         item = busca('segredo')
-    api[0].append(500 if falha == 'api' else item)
+    api[0].extend([500] * 3 if falha == 'api' else [item])
     r = executar(texto('D01'))
     assert r['erro'] and r['final'] is None and 'segredo' not in str(r)
     assert bool(r['primeira']) == (falha == 'argumento')
