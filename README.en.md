@@ -1,6 +1,6 @@
 # B2B contract extractor for Brazilian Portuguese
 
-[Português](README.md)
+[Open the demo](https://contract-extractor-v1.streamlit.app/) · [Português](README.md)
 
 Reads a service contract and returns 11 fields and 3 alerts, each with the sentence that supports it. It is an AI engineering experiment: it compares three ways of writing the prompt and measures how much rules in code correct the model.
 
@@ -27,7 +27,7 @@ The lesson: rules written while looking at the same examples that measure the re
 
 ## Try it
 
-The demo is a guided conversation about four fictional contracts, using recorded readings. It needs no key and costs nothing. The interface is in Portuguese.
+The [demo](https://contract-extractor-v1.streamlit.app/) is a guided conversation about four fictional contracts, using recorded readings. It needs no key and costs nothing. The interface is in Portuguese. To run it on your computer:
 
 ```bash
 uv sync --project demo --frozen

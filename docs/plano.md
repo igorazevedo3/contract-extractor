@@ -172,4 +172,4 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 - [x] Rodar a campanha, arquivar `final.json` e H, e escrever os dois README.
 **Resultado (23/12/2026):** [reprovado](../evals/README.md). 48 execuções, US$ 0,30163725, acumulado de US$ 1,3277. O extrator não é lançado como aprovado. Igor decidiu publicar o projeto com a reprovação em destaque.
 
-- [ ] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.
+- [x] **Igor:** conferir uma linha do relatório contra os README, testar o clone limpo e a demo sem chave. Após aprovação, CI e merge, publicar no Community Cloud e conferir o endereço público.
