@@ -23,8 +23,8 @@ CRIAR_CHAVE = 'https://platform.openai.com/api-keys'
 st.set_page_config(layout='wide')
 st.html('''<style>
 .stMainBlockContainer{padding-top:0;padding-bottom:2rem}
-.stAppHeader{background:transparent;pointer-events:none}
-.stAppHeader :is(button,a){pointer-events:auto}
+/* A hospedagem põe uma barra (Fork, GitHub, menu) por cima do topo, e ela engole os cliques. */
+.stAppHeader{display:none}
 [class*="st-key-onde_"] button{color:#255CA6;text-decoration:underline}
 .st-key-topo{background:#0E1D38;box-shadow:0 0 0 100vmax #0E1D38;clip-path:inset(0 -100vmax);padding:16px 0}
 .st-key-topo .nome{display:flex;gap:12px;align-items:center;color:#fff;font:800 1.25rem Montserrat,sans-serif}
