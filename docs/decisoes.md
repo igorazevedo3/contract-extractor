@@ -113,3 +113,15 @@ A campanha terminou sem falhas de API, portanto as novas tentativas não foram a
 **O que o reprocessamento anterior não previu:** ele usou propostas do prompt antigo. Com o prompt novo, o modelo pontuou CNPJs em 7 execuções, contra 3 na Onda 03, e o validador rejeita esse formato. Não está demonstrado que o prompt causou o aumento. Lição: o replay offline testa as regras, não o comportamento do modelo sob outro prompt.
 
 **Não alteramos o extrator depois da campanha**, para manter o artefato recalculável e deixar a escolha do próximo passo com Igor.
+
+### Terceiro lote · 23/12/2026 · código `537a798`
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Remover a pontuação do CNPJ só no formato oficial | Reforçar o prompt | A regra é determinística e não altera o comportamento do modelo. Dígitos e papel seguem conferidos. |
+| Citar o parágrafo na periodicidade | Aceitar evidência mais curta no avaliador | Mesmo tratamento de partes e datas, sem mexer na métrica. O recorte citado ainda precisa sustentar o valor. |
+| Subir a pausa acumulada para US$ 1,50 | Manter US$ 1,00 | O lote cruzaria o limite antes de terminar. Igor autorizou. |
+
+**Resultado:** [few-shot aprovado nas duas repetições](../evals/README.md). Zero-shot também passou, com custo médio maior. CoT foi reprovado por confirmar um título de cláusula como objeto em D10.
+
+**Risco registrado, sem correção:** o validador aceita como objeto qualquer texto literal do documento. Corrigir agora mudaria o candidato aprovado e exigiria nova campanha. A decisão precisa ser tomada antes de abrir H.

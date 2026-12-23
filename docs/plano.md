@@ -24,7 +24,7 @@
 | 01 | `wave/01-risco` | Provar correção e abstenção | Aprovação da Etapa 4 | Done |
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
-| 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | In progress |
+| 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
 | 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Backlog |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
 
@@ -107,6 +107,8 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 **Resultado (23/12/2026):** Igor autorizou a execução paga. [Campanha completa, sem candidato](../evals/README.md): 72 execuções, US$ 0,3525333, acumulado de US$ 0,6931681. Erros críticos caíram de 14 para 0 e pagamento subiu de 2/42 para 42/42. Few-shot e CoT passaram em uma repetição cada. AC05 e AC06 cumpridos; a Onda 04 segue bloqueada por falta de candidato.
 
 **Terceiro lote, autorizado por Igor (23/12/2026):** aceitar CNPJ no formato oficial com pontuação, conferindo os mesmos dígitos, e citar o parágrafo inteiro na periodicidade. Nova matriz de 72 combinações em `evals/resultados/dev-03b3.json`. A pausa acumulada sobe de US$ 1,00 para US$ 1,50. Critérios de seleção, gabaritos, métrica e prompts não mudam. Estimativa: US$ 0,35 sobre US$ 0,6931681. O lote anterior é recalculado no commit `34b4042`.
+
+**Resultado do terceiro lote (23/12/2026):** [few-shot é o candidato em D](../evals/README.md), aprovado nas duas repetições. 72 execuções, US$ 0,3329193, acumulado de US$ 1,0260874. AC01–AC06 cumpridos. A Onda 04 fica liberada após validação e merge de Igor. H permanece fechado.
 
 **Sequência:** testes de regressão → ajustes comuns → verificação de isolamento e orçamento → campanha autorizada → relatório pareado. A melhoria observada em D orienta o desenvolvimento; a avaliação de generalização continua reservada para H na Onda 05.
 
