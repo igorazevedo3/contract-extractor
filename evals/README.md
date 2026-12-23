@@ -30,7 +30,7 @@ Acertos na ficha final, somando técnicas e repetições:
 | Parcela | 35 | 35 | 36 |
 | Total | 36 | 36 | 36 |
 
-Few-shot acertou 171 das 172 observações com valor esperado. A exceção é a parcela de D02 na repetição 2: valor certo, citação mais curta que a aceita.
+Few-shot acertou 167 das 168 observações com valor esperado. A exceção é a parcela de D02 na repetição 2: valor certo, citação mais curta que a aceita.
 
 ### Limites deste resultado
 
