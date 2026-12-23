@@ -25,7 +25,7 @@
 | 02 | `wave/02-extracao` | Ficha completa com evidências | 01 | Done |
 | 03 | `wave/03-evals` | Comparação em desenvolvimento | 02 | Done |
 | 03B | `wave/03b-melhorias` | Corrigir erros de extração e repetir a comparação em D | 03 | Done |
-| 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | Backlog |
+| 04 | `wave/04-demo` | Revisão interativa | Candidato aprovado em D | In progress |
 | 05 | `wave/05-lancamento` | Avaliação reservada e publicação | 04 | Backlog |
 
 Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatórias para lançamento.
@@ -114,11 +114,27 @@ Estados: `Backlog` → `In progress` → `Done`. Todas as ondas são obrigatóri
 
 ### 04 — Demo e revisão humana
 
-**Aceite:** demo interativa sem chave nem upload público; modo local aceita PDF e texto. Revisão revalidada sem alterar a gravação nem a nota.
+**Objetivo obrigatório:** permitir que alguém confira a ficha contra o contrato, resolva pendências e baixe o JSON, sem chave e sem alterar o resultado medido. [Esboço da tela](04-tela.md).
 
-- [ ] Aprovar com Igor o esboço da tela. Em `tests/test_demo.py`, bloquear chamadas externas no modo público, testar alteração sem evidência e restauração do exemplo. Rodar `uv run pytest tests/test_demo.py`.
-- [ ] Criar `app.py` e `demo/exemplos/` com execuções reais de D identificadas. Mostrar texto, evidência, campos, motivos de revisão e exportação do JSON.
-- [ ] **Igor:** abrir `uv run streamlit run app.py` sem chave, revisar D03 e baixar o JSON. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
+| ID | Critério de aceite antes da implementação | Verificação |
+|---|---|---|
+| AC01 | O modo público é o padrão, funciona sem chave e não oferece upload nem texto livre para extração. | Teste que falha em qualquer chamada de rede, inclusive com `OPENAI_API_KEY` presente. |
+| AC02 | Mostrar gravações reais do candidato few-shot em D01, D03, D06 e D09, identificadas como gravações. | Conferir o hash de `dev-03b3.json` e do documento antes de exibir. |
+| AC03 | Exibir contrato e ficha lado a lado, com trechos destacados, página ou parágrafo, pendências e alertas. | Testar D09 em PDF, trecho repetido e texto com HTML, que deve aparecer como texto. |
+| AC04 | Corrigir com evidência ou manter pendente, revalidando com as regras do extrator. Conferir de novo datas invertidas e soma de parcelas. | Resolver D03 escolhendo cada preço. Recusar valor sem trecho, trecho inexistente e valor divergente. |
+| AC05 | Exportar a ficha revisada com a lista de alterações humanas. Restaurar o exemplo. | JSON válido no schema; gravação idêntica byte a byte depois da revisão. |
+| AC06 | Modo local, ativado por `DEMO_LOCAL=1`, aceita PDF e texto, usa few-shot e mostra custo ou erro. | Transporte simulado: sucesso, PDF ilegível antes da API e falha da API. Um clique gera uma extração. |
+| AC07 | O candidato aprovado não muda. | Nenhuma alteração em `extrator/`, `evals/` ou `uv.lock` da raiz. `resumo-03b3` reproduz few-shot. Versões de `openai`, `pydantic` e `pypdf` iguais nos dois locks. |
+
+**Isolamento da demo.** O hash da campanha inclui o `uv.lock` da raiz: adicionar o Streamlit ali bloquearia o recálculo e mudaria o ambiente do candidato antes de H. Proposta: `demo/app.py` com `demo/pyproject.toml` e `demo/uv.lock` próprios, em vez de `app.py` na raiz. O Community Cloud [procura dependências primeiro na pasta do arquivo de entrada](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies). `./scripts/verify.sh` e o CI passam a rodar os dois ambientes.
+
+**Dependência nova:** Streamlit, já escolhido na [stack](03-stack.md), só no ambiente da demo. A instalação aguarda confirmação de Igor.
+
+**Fora do escopo:** publicar, tornar o repositório público, abrir H, mudar prompts ou regras do extrator.
+
+- [ ] **Igor:** aprovar o esboço, a dependência e a decisão sobre o campo objeto na PR.
+- [ ] Escrever `demo/test_demo.py` antes da implementação. Criar `demo/app.py` e a revisão reutilizando `validar`.
+- [ ] **Igor:** abrir a demo sem chave, revisar D03 e baixar o JSON. Reabrir o exemplo e confirmar que a alteração não foi gravada no original.
 
 ### 05 — Avaliação reservada e publicação
 
