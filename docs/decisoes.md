@@ -137,3 +137,17 @@ A campanha terminou sem falhas de API, portanto as novas tentativas não foram a
 **Resultado:** [reprovado nas duas repetições](../evals/README.md). As regras recusaram respostas certas do modelo por não conhecerem a redação.
 
 **O que faríamos diferente:** reservar parte dos casos de desenvolvimento para conferir cada regra nova, e preferir checagens gerais (o trecho existe, o valor está nele) a listas de expressões. São hipóteses, ainda não testadas.
+
+## Onda 06 — apresentação do case e chave do visitante · 23/12/2026
+
+| Decidi | Em vez de | Por quê |
+|---|---|---|
+| Abrir na apresentação do case, com a demo em `/demo` | Abrir direto na demo | Quem chega sem contexto precisa saber o que é, o que foi medido e como avaliar. |
+| Ler contratos novos na demo pública só com a chave do visitante | Oferecer uma cota paga por Igor | A demo já era de graça com exemplos gravados, e o gasto continua zero. |
+| Carregar uma cópia do pipeline e trocar, só nela, o cliente da OpenAI | Dar um parâmetro de chave a `extrair` | `extrator/` está travado por hash. Mudar uma linha impediria recalcular as notas. A cópia recusa ler sem a chave do visitante, então nunca cai na do ambiente. |
+| Recarregar os módulos quando os arquivos mudam | Reiniciar o app a cada merge | O Streamlit Cloud troca os arquivos sem reiniciar o Python. No eSocial, isso derrubou a pergunta ao vivo depois do merge. |
+| Guardar a chave em uma variável por thread | Usar `OPENAI_API_KEY` | A variável de ambiente é uma só para todos os visitantes do servidor. |
+| Enviar chave, contrato e botão em um só formulário | Deixar cada campo se enviar sozinho | O percurso no navegador mostrou que a chave se perdia para quem usa Tab: o foco vai para o botão de mostrar a senha, e o Streamlit não envia o campo. |
+| Limitar o contrato a 100 mil letras e 5 MB | Aceitar qualquer tamanho | O texto inteiro pode ir até três vezes ao LLM, na conta do visitante. |
+| Apresentar a reprovação como ponto de partida da melhoria contínua, com os números na tela | Esconder ou só lamentar | Pedido de Igor. O resultado não invalida a solução, e a melhoria só convence se a pessoa vê de onde ela parte. |
+| `README.md` em inglês e `README.pt.md` em português | Manter o português como principal | Igor escolheu o mesmo padrão para os quatro cases. |
