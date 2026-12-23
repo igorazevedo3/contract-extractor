@@ -29,10 +29,10 @@ O modo técnico acrescenta comparação de prompts, etapas com custo e tempo, re
 ```bash
 uv sync --project demo --frozen
 uv run --project demo --frozen streamlit run demo/app.py
-DEMO_LOCAL=1 uv run --project demo --frozen --env-file .env streamlit run demo/app.py
+DEMO_LOCAL=1 uv run --project demo --frozen --env-file .env streamlit run demo/app.py --server.address 127.0.0.1
 ```
 
-O primeiro comando prepara o ambiente, o segundo abre a demo pública e o terceiro abre o modo local.
+O primeiro comando prepara o ambiente, o segundo abre a demo pública e o terceiro abre o modo local. Nele, mantenha `--server.address 127.0.0.1`: sem isso, quem alcançar a porta pela rede pode gastar a sua chave.
 
 ## Exemplos
 

@@ -1,6 +1,6 @@
 # Extrator de contratos B2B em PT-BR
 
-[English](README.en.md)
+[Abrir a demo](https://contract-extractor-v1.streamlit.app/) · [English](README.en.md)
 
 Lê um contrato de serviços e devolve 11 campos e 3 alertas, cada um com a frase que o comprova. É um experimento de engenharia de IA: compara três formas de escrever o prompt e mede quanto regras em código corrigem o modelo.
 
@@ -27,7 +27,7 @@ A lição: regras escritas olhando os mesmos exemplos que medem o resultado infl
 
 ## Experimente
 
-A demo é uma conversa guiada sobre quatro contratos fictícios, com leituras gravadas. Não precisa de chave nem tem custo.
+A [demo](https://contract-extractor-v1.streamlit.app/) é uma conversa guiada sobre quatro contratos fictícios, com leituras gravadas. Não precisa de chave nem tem custo. Para rodar no seu computador:
 
 ```bash
 uv sync --project demo --frozen
