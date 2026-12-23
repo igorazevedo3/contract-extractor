@@ -18,8 +18,16 @@ def hash_de(dados):
 
 
 def selar(pasta, monkeypatch):
-    nomes = [p for p in pasta.iterdir() if p.name != 'manifesto.json']
-    dados = json.dumps({'reservado': {p.name: hash_de(p.read_bytes()) for p in nomes}}).encode()
+    """Mesmo formato do manifesto reservado, visto só pelas chaves."""
+    casos = []
+    for i in range(1, 9):
+        caso = f'H{i:02}'
+        documento = next(p for p in pasta.glob(caso + '.*') if p.suffix != '.json')
+        casos.append(dict(id=caso, familia=f'ficticia_{i}', documento=documento.name, gabarito=caso + '.json',
+                          sha256_documento=hash_de(documento.read_bytes()),
+                          sha256_gabarito=hash_de((pasta / f'{caso}.json').read_bytes())))
+    dados = json.dumps(dict(guia='REVISAO.md', sha256_guia=hash_de((pasta / 'REVISAO.md').read_bytes()),
+                            casos=casos)).encode()
     (pasta / 'manifesto.json').write_bytes(dados)
     monkeypatch.setattr(lancamento, 'COMPROMISSO', hash_de(dados))
 
@@ -33,9 +41,9 @@ def pacote(tmp_path, monkeypatch):
         g = json.loads(origem.with_suffix('.json').read_bytes())
         g.update(id=f'H{i:02}', familia=f'ficticia_{i}')
         (pasta / f'H{i:02}.json').write_text(json.dumps(g))
-        for sufixo in ('.txt', '.pdf'):
-            if origem.with_suffix(sufixo).exists():
-                (pasta / f'H{i:02}{sufixo}').write_bytes(origem.with_suffix(sufixo).read_bytes())
+        sufixo = '.pdf' if origem.with_suffix('.pdf').exists() else '.txt'
+        (pasta / f'H{i:02}{sufixo}').write_bytes(origem.with_suffix(sufixo).read_bytes())
+    (pasta / 'REVISAO.md').write_text('guia')
     selar(pasta, monkeypatch)
     monkeypatch.setattr(lancamento, 'DESTINO', tmp_path / 'final.json')
     monkeypatch.setattr(lancamento, '_commit', lambda: 'a' * 40)
@@ -189,6 +197,7 @@ def test_artefato_alterado_bloqueia(pacote, api):
 @pytest.mark.parametrize('mudar', [
     lambda p: (p / 'H02.txt').write_text('outro contrato'),
     lambda p: (p / 'H02.txt').unlink(),
+    lambda p: (p / 'REVISAO.md').write_text('outro guia'),
     lambda p: (p / 'extra.txt').write_text('x'),
     lambda p: (p / 'manifesto.json').write_bytes((p / 'manifesto.json').read_bytes() + b' '),
     lambda p: (p / 'manifesto.json').unlink(),

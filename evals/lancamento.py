@@ -76,16 +76,11 @@ def congelado():
     return nova, prompts, round(anterior, 9), familias
 
 
-def _hashes(no):
-    """Pares arquivo → SHA-256, em qualquer nível do manifesto reservado."""
-    if not isinstance(no, dict):
-        return {}
-    saida = {}
-    for k, v in no.items():
-        if isinstance(v, str) and len(v) == 64 and Path(k).suffix in ('.json', '.txt', '.pdf'):
-            saida[k] = v
-        else:
-            saida |= _hashes(v)
+def _hashes(manifesto):
+    """Arquivo → SHA-256 de documentos, gabaritos e guia de revisão."""
+    saida = {manifesto['guia']: manifesto['sha256_guia']}
+    for c in manifesto['casos']:
+        saida |= {c['documento']: c['sha256_documento'], c['gabarito']: c['sha256_gabarito']}
     return saida
 
 
@@ -120,16 +115,18 @@ def abrir(pasta, familias=()):
     if divergentes:
         raise Bloqueio(f'{len(divergentes)} arquivo(s) com hash divergente.')
 
-    por_nome = {Path(n).name: d for n, d in dados.items()}
-    if {Path(n).stem for n in por_nome} != set(CASOS) or len(por_nome) != len(dados):
+    indice = {c['id']: c for c in manifesto['casos']}
+    if set(indice) != set(CASOS) or len(manifesto['casos']) != len(CASOS):
         raise Bloqueio('O pacote não contém exatamente H01 a H08.')
     casos = {}
     for caso in CASOS:
         try:
-            # Com PDF e TXT, o PDF é a entrada e o TXT é a transcrição, como em D09.
-            entrada = por_nome.get(caso + '.pdf') or por_nome[caso + '.txt'].decode('utf-8-sig')
-            g, documento = json.loads(por_nome[caso + '.json']), ler(entrada)
-            valido = _gabarito_valido(caso, g, documento) and g['familia'] not in familias
+            documento_h, gabarito_h = ((base / indice[caso][k]).as_posix() for k in ('documento', 'gabarito'))
+            entrada = dados[documento_h]
+            if not documento_h.endswith('.pdf'):
+                entrada = entrada.decode('utf-8-sig')
+            g, documento = json.loads(dados[gabarito_h]), ler(entrada)
+            valido = _gabarito_valido(caso, g, documento) and indice[caso]['familia'] not in familias
         except (ValueError, KeyError, TypeError, AttributeError):
             valido = False
         if not valido:
